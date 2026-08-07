@@ -1,3 +1,14 @@
 # Run tests single-threaded to avoid TerminusDBServer instance conflicts
 [env]
 RUST_TEST_THREADS = "1"
+
+# Fast macOS builds (nightly required for -Z share-generics).
+# sccache wrapper: enable after `brew install sccache`.
+[target.aarch64-apple-darwin]
+rustflags = [
+    "-C", "link-arg=-fuse-ld=lld",
+    "-Z", "share-generics=y",
+]
+
+[build]
+# rustc-wrapper = "sccache"

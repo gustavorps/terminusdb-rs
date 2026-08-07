@@ -106,6 +106,16 @@ opt-level = 3
 lto = true
 codegen-units = 1
 
+# Fast dev builds / test binaries
+[profile.dev]
+opt-level = 0
+debug = 1
+codegen-units = 256
+
+# Optimize external deps so tests run fast
+[profile.dev.package."*"]
+opt-level = 2
+
 [patch.crates-io]
 # Pins matched to terminusdb-community @ v12.1-main (fork rebased on upstream
 # 12.1-rc). Keep in lockstep with crates/gql's terminusdb-community rev.
