@@ -104,7 +104,7 @@ impl super::client::TerminusDBHttpClient {
         // Add AUTHORIZATION_REMOTE header if credentials are provided
         if let Some((username, password)) = remote_auth {
             let auth_header = encode_basic_auth(username, password);
-            request = request.header("AUTHORIZATION_REMOTE", auth_header);
+            request = request.header("Authorization-Remote", auth_header);
         }
 
         let body = json!({
@@ -177,7 +177,7 @@ impl super::client::TerminusDBHttpClient {
         skip(self, remote_auth),
         fields(
             path = %path,
-            remote_url = %remote_url,
+            remote = %remote,
             remote_branch = ?remote_branch,
             has_auth = remote_auth.is_some()
         ),
@@ -186,7 +186,7 @@ impl super::client::TerminusDBHttpClient {
     pub async fn push(
         &self,
         path: &str,
-        remote_url: &str,
+        remote: &str,
         remote_branch: Option<&str>,
         remote_auth: Option<(&str, &str)>,
         timeout: Option<std::time::Duration>,
@@ -202,13 +202,10 @@ impl super::client::TerminusDBHttpClient {
         )
         .with_context(None, None);
 
-        let mut body = json!({
-            "remote": remote_url
+        let body = json!({
+            "remote": remote,
+            "remote_branch": remote_branch.unwrap_or("main")
         });
-
-        if let Some(branch) = remote_branch {
-            body["remote_branch"] = json!(branch);
-        }
 
         // Apply rate limiting for write operations
         let _permit = self.acquire_write_permit().await;
@@ -222,7 +219,7 @@ impl super::client::TerminusDBHttpClient {
         // Add AUTHORIZATION_REMOTE header if credentials are provided
         if let Some((username, password)) = remote_auth {
             let auth_header = encode_basic_auth(username, password);
-            request = request.header("AUTHORIZATION_REMOTE", auth_header);
+            request = request.header("Authorization-Remote", auth_header);
         }
 
         // Apply timeout: use provided timeout or default to 15 minutes for incremental operations
@@ -294,10 +291,8 @@ impl super::client::TerminusDBHttpClient {
         skip(self, remote_auth),
         fields(
             path = %path,
-            remote_url = %remote_url,
+            remote = %remote,
             remote_branch = ?remote_branch,
-            author = %author,
-            message = %message,
             has_auth = remote_auth.is_some()
         ),
         err
@@ -305,10 +300,8 @@ impl super::client::TerminusDBHttpClient {
     pub async fn pull(
         &self,
         path: &str,
-        remote_url: &str,
+        remote: &str,
         remote_branch: Option<&str>,
-        author: &str,
-        message: &str,
         remote_auth: Option<(&str, &str)>,
         timeout: Option<std::time::Duration>,
     ) -> anyhow::Result<serde_json::Value> {
@@ -323,15 +316,10 @@ impl super::client::TerminusDBHttpClient {
         )
         .with_context(None, None);
 
-        let mut body = json!({
-            "remote": remote_url,
-            "author": author,
-            "message": message
+        let body = json!({
+            "remote": remote,
+            "remote_branch": remote_branch.unwrap_or("main")
         });
-
-        if let Some(branch) = remote_branch {
-            body["remote_branch"] = json!(branch);
-        }
 
         // Apply rate limiting for write operations
         let _permit = self.acquire_write_permit().await;
@@ -345,7 +333,7 @@ impl super::client::TerminusDBHttpClient {
         // Add AUTHORIZATION_REMOTE header if credentials are provided
         if let Some((username, password)) = remote_auth {
             let auth_header = encode_basic_auth(username, password);
-            request = request.header("AUTHORIZATION_REMOTE", auth_header);
+            request = request.header("Authorization-Remote", auth_header);
         }
 
         // Apply timeout: use provided timeout or default to 15 minutes for incremental operations
@@ -469,7 +457,7 @@ impl super::client::TerminusDBHttpClient {
         // Add AUTHORIZATION_REMOTE header if credentials are provided
         if let Some((username, password)) = remote_auth {
             let auth_header = encode_basic_auth(username, password);
-            request = request.header("AUTHORIZATION_REMOTE", auth_header);
+            request = request.header("Authorization-Remote", auth_header);
         }
 
         // Apply timeout: use provided timeout or default to 1 hour for full database clone
