@@ -200,9 +200,7 @@ mod tests {
                 *id != "Query"
                     && match v.get("@inherits") {
                         Some(Value::String(s)) => s == "Query",
-                        Some(Value::Array(a)) => {
-                            a.iter().any(|x| x.as_str() == Some("Query"))
-                        }
+                        Some(Value::Array(a)) => a.iter().any(|x| x.as_str() == Some("Query")),
                         _ => false,
                     }
             })

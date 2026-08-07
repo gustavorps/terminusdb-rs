@@ -31,7 +31,8 @@ pub struct Explanation {
 impl Explanation {
     /// A multi-line report suitable for printing while iterating.
     pub fn report(&self) -> String {
-        let json = serde_json::to_string_pretty(&self.json).unwrap_or_else(|_| self.json.to_string());
+        let json =
+            serde_json::to_string_pretty(&self.json).unwrap_or_else(|_| self.json.to_string());
         format!(
             "xpath:   {}\ndb:      {}\nresult:  ?{}\n--- WOQL DSL ---\n{}\n--- WOQL JSON-LD ---\n{}",
             self.xpath,

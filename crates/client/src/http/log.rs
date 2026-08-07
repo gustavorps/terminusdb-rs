@@ -10,9 +10,7 @@ use {
     anyhow::Context,
     serde::Deserialize,
     terminusdb_schema::{GraphType, ToJson, ToTDBInstance},
-    terminusdb_woql2::prelude::{
-        AddedTriple, Limit, NodeValue, Query as Woql2Query, Using, Value,
-    },
+    terminusdb_woql2::prelude::{AddedTriple, Limit, NodeValue, Query as Woql2Query, Using, Value},
 };
 
 use super::TerminusDBModel;
@@ -53,12 +51,7 @@ impl super::client::TerminusDBHttpClient {
 
         debug!("retrieving log at {}...", &uri);
 
-        let res = self
-            .http
-            .get(uri)
-            .apply_auth(self)
-            .send()
-            .await?;
+        let res = self.http.get(uri).apply_auth(self).send().await?;
 
         self.parse_response(res).await
     }

@@ -4,8 +4,6 @@ use terminusdb_schema_derive::TerminusDBModel;
 #[cfg(test)]
 mod tests {
     use super::*;
-    
-    
 
     // Basic struct test
     #[derive(TerminusDBModel, Debug, Clone, PartialEq)]

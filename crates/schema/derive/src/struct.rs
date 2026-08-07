@@ -167,7 +167,8 @@ pub fn implement_for_struct(
     let class_name_expr = quote! { #class_name };
 
     // Extract base generics for all impls
-    let (_base_impl_generics, _base_ty_generics, base_where_clause) = input.generics.split_for_impl();
+    let (_base_impl_generics, _base_ty_generics, base_where_clause) =
+        input.generics.split_for_impl();
 
     // Generate bounds for each trait implementation if generics are enabled
     #[cfg(feature = "generic-derive")]

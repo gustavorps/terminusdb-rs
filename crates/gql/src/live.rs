@@ -39,9 +39,7 @@ use terminusdb_schema::ToTDBSchemas;
 ///
 /// The shared test instance is reused across calls in the same process,
 /// so paying the boot cost is a once-per-process expense.
-pub async fn introspect_schema_for<T: ToTDBSchemas>(
-    prefix: &str,
-) -> anyhow::Result<Value> {
+pub async fn introspect_schema_for<T: ToTDBSchemas>(prefix: &str) -> anyhow::Result<Value> {
     let server = TerminusDBServer::test_instance().await?;
     server
         .with_db_schema::<T, _, _, _>(prefix, |client, spec| async move {
@@ -66,9 +64,7 @@ pub async fn introspect_schema_for<T: ToTDBSchemas>(
 /// but in a single call. The returned SDL is internally consistent — it
 /// came out of a live server, and cynic just printed it back — so it
 /// parses cleanly with apollo-compiler.
-pub async fn introspect_schema_sdl_for<T: ToTDBSchemas>(
-    prefix: &str,
-) -> anyhow::Result<String> {
+pub async fn introspect_schema_sdl_for<T: ToTDBSchemas>(prefix: &str) -> anyhow::Result<String> {
     let json = introspect_schema_for::<T>(prefix).await?;
     crate::render::render_introspection_to_sdl(&json)
 }
@@ -80,17 +76,10 @@ pub async fn introspect_schema_sdl_for<T: ToTDBSchemas>(
 /// Useful for rendering SDL via apollo-compiler, comparing the introspected
 /// schema against a stored fixture, or running test queries to verify a
 /// resolver shape works against the canonical filter/ordering inputs.
-pub async fn with_introspected_schema<T, F, Fut, R>(
-    prefix: &str,
-    f: F,
-) -> anyhow::Result<R>
+pub async fn with_introspected_schema<T, F, Fut, R>(prefix: &str, f: F) -> anyhow::Result<R>
 where
     T: ToTDBSchemas,
-    F: FnOnce(
-        terminusdb_client::TerminusDBHttpClient,
-        terminusdb_client::BranchSpec,
-        Value,
-    ) -> Fut,
+    F: FnOnce(terminusdb_client::TerminusDBHttpClient, terminusdb_client::BranchSpec, Value) -> Fut,
     Fut: std::future::Future<Output = anyhow::Result<R>>,
 {
     let server = TerminusDBServer::test_instance().await?;
@@ -145,11 +134,15 @@ mod tests {
         // type with `_id` / `_type` / `_json` plus filter / ordering
         // inputs. Presence of our model classes by name is enough.
         assert!(
-            types.iter().any(|t| t.get("name").and_then(|n| n.as_str()) == Some("Project")),
+            types
+                .iter()
+                .any(|t| t.get("name").and_then(|n| n.as_str()) == Some("Project")),
             "Project type missing from introspection result"
         );
         assert!(
-            types.iter().any(|t| t.get("name").and_then(|n| n.as_str()) == Some("Ticket")),
+            types
+                .iter()
+                .any(|t| t.get("name").and_then(|n| n.as_str()) == Some("Ticket")),
             "Ticket type missing from introspection result"
         );
         Ok(())

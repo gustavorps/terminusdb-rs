@@ -189,9 +189,9 @@ fn test_deserde_404() {
 }
 
 // Make sure imports are correct for integration tests
- // Add for async test return types
- // Keep module path import
- // Keep module path import
+// Add for async test return types
+// Keep module path import
+// Keep module path import
 use terminusdb_client::{
     // Imports from the client crate
     // Ensure these are included and uncommented
@@ -205,7 +205,7 @@ use terminusdb_client::{
     // TypedErrorResponse, // Removed - Use module path import above
     // Info, // Removed - Use module path import above
 };
- // Needed for QueryResult deserialization // Assuming ApiResponse::Error uses this
+// Needed for QueryResult deserialization // Assuming ApiResponse::Error uses this
 
 use terminusdb_schema_derive::TerminusDBModel;
 

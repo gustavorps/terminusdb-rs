@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 
 use serde_json::Value;
-use terminusdb_format::{XsdCategory, WireValue};
+use terminusdb_format::{WireValue, XsdCategory};
 
 use crate::emit::ProjCol;
 
@@ -101,10 +101,16 @@ fn decode_value(v: &Value) -> SqlValue {
         WireValue::Bool(b) => SqlValue::Bool(b),
         WireValue::Number(n) => number_to_sql(&n),
         WireValue::Node(id) => SqlValue::Node(id),
-        WireValue::Literal { datatype: Some(ty), value } => typed_literal(&ty, &value),
+        WireValue::Literal {
+            datatype: Some(ty),
+            value,
+        } => typed_literal(&ty, &value),
         // A datatype-less `@value` (does not occur in real WOQL output) — treat
         // the payload as a plain string.
-        WireValue::Literal { datatype: None, value } => SqlValue::Str(scalar_string(&value)),
+        WireValue::Literal {
+            datatype: None,
+            value,
+        } => SqlValue::Str(scalar_string(&value)),
         WireValue::Unknown(v) => SqlValue::Json(v),
     }
 }

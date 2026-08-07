@@ -158,11 +158,15 @@ fn property_colliding_with_synthetic_iri_is_rejected() {
 fn a_real_id_property_coexists_with_the_synthetic_iri() {
     // The common `id: EntityIDFor<Self>` pattern yields an `id` datatype property;
     // it must be exposed as its own column alongside the synthetic `iri`.
-    let docs = vec![json!({"@id": "T", "@type": "Class", "id": "xsd:string", "name": "xsd:string"})];
+    let docs =
+        vec![json!({"@id": "T", "@type": "Class", "id": "xsd:string", "name": "xsd:string"})];
     let cat = Catalog::build("c0", &docs).unwrap();
     let t = cat.table("t").unwrap();
     assert!(t.column("iri").unwrap().is_id());
-    assert!(!t.column("id").unwrap().is_id(), "schema `id` is a normal column");
+    assert!(
+        !t.column("id").unwrap().is_id(),
+        "schema `id` is a normal column"
+    );
 }
 
 // --- planning against the catalog (DataFusion does the checking) ---
@@ -176,9 +180,7 @@ fn plans_a_simple_select() {
 #[test]
 fn plans_a_join_on_object_ref() {
     let cat = Catalog::build("c0", &sample_docs()).unwrap();
-    let plan = cat.plan(
-        "SELECT p.name, c.name FROM person p JOIN company c ON p.employer = c.iri",
-    );
+    let plan = cat.plan("SELECT p.name, c.name FROM person p JOIN company c ON p.employer = c.iri");
     assert!(plan.is_ok(), "join plan failed: {plan:?}");
 }
 
@@ -186,7 +188,11 @@ fn plans_a_join_on_object_ref() {
 fn selecting_an_omitted_column_is_precise() {
     let cat = Catalog::build("c0", &sample_docs()).unwrap();
     match cat.plan("SELECT tags FROM person") {
-        Err(SqlError::UnsupportedColumn { table, column, reason }) => {
+        Err(SqlError::UnsupportedColumn {
+            table,
+            column,
+            reason,
+        }) => {
             assert_eq!(table, "person");
             assert_eq!(column, "tags");
             assert!(reason.contains("multi-valued"));

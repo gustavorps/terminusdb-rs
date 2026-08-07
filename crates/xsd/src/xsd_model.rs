@@ -376,12 +376,9 @@ impl XsdModel {
         let doc = Document::from_string(xml)
             .map_err(|e| crate::xml_parser::XmlParseError::parse(e.to_string()))?;
 
-        let root = doc
-            .root
-            .as_ref()
-            .ok_or_else(|| {
-                crate::xml_parser::XmlParseError::parse("XML document has no root element")
-            })?;
+        let root = doc.root.as_ref().ok_or_else(|| {
+            crate::xml_parser::XmlParseError::parse("XML document has no root element")
+        })?;
 
         let element_map = self.element_to_class_map();
         let parser = XmlToInstanceParser::with_element_mapping(&self.tdb_schemas, element_map);

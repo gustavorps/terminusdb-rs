@@ -7,7 +7,6 @@
 // and `unused_variables` — stays ACTIVE so real bugs surface.
 #![allow(dead_code, incomplete_features)]
 
-
 use terminusdb_schema::*;
 use terminusdb_schema_derive::*;
 

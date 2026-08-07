@@ -81,10 +81,28 @@ async fn main() -> anyhow::Result<()> {
                 client.insert_instance(&a, args.clone()).await?;
             }
             for b in Book::from_tuples([
-                ("pride", "Pride and Prejudice", 1813, Some("Romance"), "austen"),
-                ("lotr", "The Lord of the Rings", 1954, Some("Fantasy"), "tolkien"),
+                (
+                    "pride",
+                    "Pride and Prejudice",
+                    1813,
+                    Some("Romance"),
+                    "austen",
+                ),
+                (
+                    "lotr",
+                    "The Lord of the Rings",
+                    1954,
+                    Some("Fantasy"),
+                    "tolkien",
+                ),
                 ("hobbit", "The Hobbit", 1937, Some("Fantasy"), "tolkien"),
-                ("1984", "Nineteen Eighty-Four", 1949, Some("Dystopia"), "orwell"),
+                (
+                    "1984",
+                    "Nineteen Eighty-Four",
+                    1949,
+                    Some("Dystopia"),
+                    "orwell",
+                ),
                 ("foundation", "Foundation", 1951, None::<&str>, "asimov"), // no genre → NULL
             ]) {
                 client.insert_instance(&b, args.clone()).await?;
@@ -101,11 +119,26 @@ async fn main() -> anyhow::Result<()> {
 
             let steps: &[(&str, &str)] = &[
                 ("Project columns", "SELECT title, year FROM book"),
-                ("Filter with a range", "SELECT title, year FROM book WHERE year > 1950"),
-                ("Boolean AND", "SELECT title FROM book WHERE year > 1930 AND year < 1955"),
-                ("Order + limit", "SELECT title, year FROM book ORDER BY year DESC LIMIT 3"),
-                ("Optional column → SQL NULL", "SELECT title, genre FROM book"),
-                ("DISTINCT (incl. the NULL)", "SELECT DISTINCT genre FROM book"),
+                (
+                    "Filter with a range",
+                    "SELECT title, year FROM book WHERE year > 1950",
+                ),
+                (
+                    "Boolean AND",
+                    "SELECT title FROM book WHERE year > 1930 AND year < 1955",
+                ),
+                (
+                    "Order + limit",
+                    "SELECT title, year FROM book ORDER BY year DESC LIMIT 3",
+                ),
+                (
+                    "Optional column → SQL NULL",
+                    "SELECT title, genre FROM book",
+                ),
+                (
+                    "DISTINCT (incl. the NULL)",
+                    "SELECT DISTINCT genre FROM book",
+                ),
                 (
                     "Inner join across an object property (book.author → author.iri)",
                     "SELECT b.title, a.name FROM book b JOIN author a ON b.author = a.iri",
@@ -154,13 +187,20 @@ async fn run_step(
     println!("\n{}", "─".repeat(78));
     println!(" {n}. {desc}");
     println!("{}", "─".repeat(78));
-    println!("\n  SQL\n    {}", sql.split_whitespace().collect::<Vec<_>>().join(" "));
+    println!(
+        "\n  SQL\n    {}",
+        sql.split_whitespace().collect::<Vec<_>>().join(" ")
+    );
 
     let ex = explain(sql, catalog).map_err(|e| anyhow::anyhow!("compile `{sql}`: {e}"))?;
     println!("\n  Compiled WOQL (DSL)\n    {}", indent(&ex.dsl, "    "));
 
     let result = session.run(sql).await?;
-    println!("\n  Result ({} row{})", result.rows.len(), plural(result.rows.len()));
+    println!(
+        "\n  Result ({} row{})",
+        result.rows.len(),
+        plural(result.rows.len())
+    );
     print_table(&result);
     Ok(())
 }

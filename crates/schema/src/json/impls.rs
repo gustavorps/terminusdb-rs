@@ -1,7 +1,7 @@
 use crate::{
     json::{InstanceFromJson, InstancePropertyFromJson},
-    FromInstanceProperty, InstanceProperty, PrimitiveValue, RelationValue,
-    ToInstanceProperty, ToTDBInstance,
+    FromInstanceProperty, InstanceProperty, PrimitiveValue, RelationValue, ToInstanceProperty,
+    ToTDBInstance,
 };
 use anyhow::{anyhow, bail, Result};
 use serde::de::DeserializeOwned;
@@ -49,7 +49,11 @@ macro_rules! impl_int_deserialization {
                         if in_range {
                             return Ok(InstanceProperty::Primitive(PrimitiveValue::Number(n)));
                         }
-                        Err(anyhow!("Number {} is out of range for {}", n, stringify!($ty)))
+                        Err(anyhow!(
+                            "Number {} is out of range for {}",
+                            n,
+                            stringify!($ty)
+                        ))
                     }
                     // TerminusDB 12 returns numbers as native JSON numbers; the
                     // v11 string-wrapped-number fallback is intentionally gone.

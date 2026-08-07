@@ -40,7 +40,10 @@ fn filter_comparisons_map_to_woql_operators() {
          FILTER(?a >= 18 && ?a < 65) }}"
     );
     let d = dsl(&q);
-    assert!(d.contains("greater_or_equal($a, 18)") || d.contains("gte($a, 18)"), "got: {d}");
+    assert!(
+        d.contains("greater_or_equal($a, 18)") || d.contains("gte($a, 18)"),
+        "got: {d}"
+    );
     assert!(d.contains("less($a, 65)"), "got: {d}");
 }
 
@@ -57,14 +60,15 @@ fn optional_becomes_opt() {
         "{PREFIX} SELECT ?n ?nick WHERE {{ ?p s:name ?n . OPTIONAL {{ ?p s:nickname ?nick }} }}"
     );
     let d = dsl(&q);
-    assert!(d.contains("opt(triple($p, \"@schema:nickname\", $nick))"), "got: {d}");
+    assert!(
+        d.contains("opt(triple($p, \"@schema:nickname\", $nick))"),
+        "got: {d}"
+    );
 }
 
 #[test]
 fn union_becomes_or() {
-    let q = format!(
-        "{PREFIX} SELECT ?n WHERE {{ {{ ?p s:name ?n }} UNION {{ ?p s:label ?n }} }}"
-    );
+    let q = format!("{PREFIX} SELECT ?n WHERE {{ {{ ?p s:name ?n }} UNION {{ ?p s:label ?n }} }}");
     let d = dsl(&q);
     assert!(d.starts_with("select([$n], or("), "got: {d}");
 }
@@ -76,7 +80,10 @@ fn solution_modifiers_nest_canonically() {
     );
     let d = dsl(&q);
     // Limit( Start( Distinct( Select( OrderBy( core ) ) ) ) )
-    assert!(d.starts_with("limit(5, start(2, distinct([$n], select([$n], order_by([desc($n)],"), "got: {d}");
+    assert!(
+        d.starts_with("limit(5, start(2, distinct([$n], select([$n], order_by([desc($n)],"),
+        "got: {d}"
+    );
 }
 
 #[test]

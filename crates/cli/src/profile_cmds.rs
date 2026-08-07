@@ -301,14 +301,16 @@ fn resolve_credentials(
 
     // Fall back to CLI args only (must have all required fields)
     match (cli_host, cli_user, cli_password, cli_org) {
-        (Some(host), Some(user), Some(password), Some(org)) => Ok(crate::auth::ResolvedCredentials {
-            host,
-            user,
-            password,
-            org,
-            database: cli_database,
-            branch: cli_branch,
-        }),
+        (Some(host), Some(user), Some(password), Some(org)) => {
+            Ok(crate::auth::ResolvedCredentials {
+                host,
+                user,
+                password,
+                org,
+                database: cli_database,
+                branch: cli_branch,
+            })
+        }
         _ => {
             anyhow::bail!(
                 "Missing required credentials. Please provide --host, --user, --password, and --org, \

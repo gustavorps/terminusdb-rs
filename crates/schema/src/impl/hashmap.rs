@@ -743,7 +743,7 @@ impl<
 mod tests {
     use super::*;
     use crate as terminusdb_schema;
-    
+
     use crate::ToSchemaProperty;
     use chrono::{DateTime, NaiveTime, TimeZone, Utc};
     use terminusdb_schema_derive::TerminusDBModel;
@@ -756,7 +756,8 @@ mod tests {
 
     #[test]
     fn test_hashmap_schema_property() {
-        let property = <HashMap<String, Value> as ToSchemaProperty<()>>::to_schema_property("metadata");
+        let property =
+            <HashMap<String, Value> as ToSchemaProperty<()>>::to_schema_property("metadata");
         assert_eq!(property.name, "metadata");
         assert_eq!(property.class, JSON);
     }

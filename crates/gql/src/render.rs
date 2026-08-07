@@ -13,8 +13,7 @@ use serde_json::Value;
 /// field returned by `TerminusDBHttpClient::introspect_schema`) into
 /// SDL text.
 pub fn render_introspection_to_sdl(json: &Value) -> anyhow::Result<String> {
-    let response: cynic_introspection::IntrospectionQuery =
-        serde_json::from_value(json.clone())?;
+    let response: cynic_introspection::IntrospectionQuery = serde_json::from_value(json.clone())?;
     let schema = response.into_schema()?;
     Ok(schema.to_sdl())
 }

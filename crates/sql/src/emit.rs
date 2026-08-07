@@ -34,7 +34,8 @@ use terminusdb_format::prefix::{schema_curie, RDF_TYPE_CURIE};
 use terminusdb_schema::XSDAnySimpleType;
 use terminusdb_woql2::prelude::{
     And, DataValue, Distinct as WoqlDistinct, Equals, Greater, Gte, Less, Limit, Lte, NodeValue,
-    Not, Or, Order, OrderBy, OrderTemplate, Query, Select, Start, Triple, True, Value, WoqlOptional,
+    Not, Or, Order, OrderBy, OrderTemplate, Query, Select, Start, Triple, True, Value,
+    WoqlOptional,
 };
 
 use crate::catalog::Catalog;
@@ -183,7 +184,8 @@ pub fn emit(plan: &LogicalPlan, catalog: &Catalog) -> Result<SqlQuery> {
         }
     }
 
-    let projection = projection.ok_or_else(|| SqlError::unsupported("query without a projection"))?;
+    let projection =
+        projection.ok_or_else(|| SqlError::unsupported("query without a projection"))?;
 
     // Emit the relational core into one conjunction.
     let mut env = Env::default();
@@ -287,16 +289,32 @@ fn emit_relation(
     match plan {
         LogicalPlan::TableScan(scan) => {
             let table_name = scan.table_name.table();
-            let meta = catalog
-                .table(table_name)
-                .ok_or_else(|| SqlError::Plan(format!("table `{table_name}` vanished from catalog")))?;
+            let meta = catalog.table(table_name).ok_or_else(|| {
+                SqlError::Plan(format!("table `{table_name}` vanished from catalog"))
+            })?;
             let qual = qualifier.unwrap_or(table_name).to_string();
-            emit_table_scan(scan, meta, &qual, ctx, env, constrained, referenced, clauses);
+            emit_table_scan(
+                scan,
+                meta,
+                &qual,
+                ctx,
+                env,
+                constrained,
+                referenced,
+                clauses,
+            );
             Ok(())
         }
         LogicalPlan::Filter(f) => {
             emit_relation(
-                &f.input, catalog, ctx, env, constrained, referenced, clauses, qualifier,
+                &f.input,
+                catalog,
+                ctx,
+                env,
+                constrained,
+                referenced,
+                clauses,
+                qualifier,
             )?;
             predicate_clauses(&f.predicate, env, clauses)?;
             Ok(())
@@ -404,8 +422,26 @@ fn emit_join(
 ) -> Result<()> {
     match j.join_type {
         JoinType::Inner => {
-            emit_relation(&j.left, catalog, ctx, env, constrained, referenced, clauses, None)?;
-            emit_relation(&j.right, catalog, ctx, env, constrained, referenced, clauses, None)?;
+            emit_relation(
+                &j.left,
+                catalog,
+                ctx,
+                env,
+                constrained,
+                referenced,
+                clauses,
+                None,
+            )?;
+            emit_relation(
+                &j.right,
+                catalog,
+                ctx,
+                env,
+                constrained,
+                referenced,
+                clauses,
+                None,
+            )?;
             for (l, r) in &j.on {
                 clauses.push(equijoin_goal(l, r, env)?);
             }
@@ -415,11 +451,29 @@ fn emit_join(
             Ok(())
         }
         JoinType::Left => {
-            emit_relation(&j.left, catalog, ctx, env, constrained, referenced, clauses, None)?;
+            emit_relation(
+                &j.left,
+                catalog,
+                ctx,
+                env,
+                constrained,
+                referenced,
+                clauses,
+                None,
+            )?;
             // The nullable side goes inside one Optional so absent matches still
             // yield the left row (with right columns unbound → SQL NULL).
             let mut right: Vec<Query> = Vec::new();
-            emit_relation(&j.right, catalog, ctx, env, constrained, referenced, &mut right, None)?;
+            emit_relation(
+                &j.right,
+                catalog,
+                ctx,
+                env,
+                constrained,
+                referenced,
+                &mut right,
+                None,
+            )?;
             for (l, r) in &j.on {
                 right.push(equijoin_goal(l, r, env)?);
             }
@@ -458,12 +512,20 @@ fn column_var(expr: &Expr, env: &Env) -> Result<String> {
 /// Translate a boolean predicate into conjunction goals, appending to `out`.
 fn predicate_clauses(expr: &Expr, env: &Env, out: &mut Vec<Query>) -> Result<()> {
     match unwrap_alias(expr) {
-        Expr::BinaryExpr(BinaryExpr { left, op: Operator::And, right }) => {
+        Expr::BinaryExpr(BinaryExpr {
+            left,
+            op: Operator::And,
+            right,
+        }) => {
             predicate_clauses(left, env, out)?;
             predicate_clauses(right, env, out)?;
             Ok(())
         }
-        Expr::BinaryExpr(BinaryExpr { left, op: Operator::Or, right }) => {
+        Expr::BinaryExpr(BinaryExpr {
+            left,
+            op: Operator::Or,
+            right,
+        }) => {
             let mut l = Vec::new();
             predicate_clauses(left, env, &mut l)?;
             let mut r = Vec::new();
@@ -509,11 +571,7 @@ fn comparison_goal(b: &BinaryExpr, env: &Env) -> Result<Query> {
         }
         (Expr::Column(_), _) => (&b.left, &b.right, b.op),
         (_, Expr::Column(_)) => (&b.right, &b.left, flip_operator(b.op)),
-        _ => {
-            return Err(SqlError::unsupported(
-                "comparison without a column operand",
-            ))
-        }
+        _ => return Err(SqlError::unsupported("comparison without a column operand")),
     };
 
     let col = match unwrap_alias(col_expr) {
@@ -746,14 +804,19 @@ fn scalar_to_xsd(sv: &ScalarValue) -> Result<XSDAnySimpleType> {
         ScalarValue::Date32(Some(d)) => X::Date(
             date_from_days(*d).ok_or_else(|| SqlError::unsupported("out-of-range date literal"))?,
         ),
-        ScalarValue::TimestampSecond(Some(v), _) => X::DateTime(datetime_from_micros(*v * 1_000_000)?),
+        ScalarValue::TimestampSecond(Some(v), _) => {
+            X::DateTime(datetime_from_micros(*v * 1_000_000)?)
+        }
         ScalarValue::TimestampMillisecond(Some(v), _) => {
             X::DateTime(datetime_from_micros(*v * 1_000)?)
         }
         ScalarValue::TimestampMicrosecond(Some(v), _) => X::DateTime(datetime_from_micros(*v)?),
-        ScalarValue::TimestampNanosecond(Some(v), _) => X::DateTime(datetime_from_micros(*v / 1_000)?),
+        ScalarValue::TimestampNanosecond(Some(v), _) => {
+            X::DateTime(datetime_from_micros(*v / 1_000)?)
+        }
         ScalarValue::Time64Microsecond(Some(v)) => X::Time(
-            time_from_micros(*v).ok_or_else(|| SqlError::unsupported("out-of-range time literal"))?,
+            time_from_micros(*v)
+                .ok_or_else(|| SqlError::unsupported("out-of-range time literal"))?,
         ),
         ScalarValue::Null => {
             return Err(SqlError::unsupported(
@@ -792,7 +855,8 @@ fn decimal_from_i128(v: i128, scale: i8) -> Option<decimal_rs::Decimal> {
 }
 
 fn date_from_days(d: i32) -> Option<chrono::NaiveDate> {
-    chrono::NaiveDate::from_ymd_opt(1970, 1, 1)?.checked_add_signed(chrono::Duration::days(d as i64))
+    chrono::NaiveDate::from_ymd_opt(1970, 1, 1)?
+        .checked_add_signed(chrono::Duration::days(d as i64))
 }
 
 fn datetime_from_micros(us: i64) -> Result<chrono::DateTime<chrono::Utc>> {

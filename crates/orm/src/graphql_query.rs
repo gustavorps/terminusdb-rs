@@ -141,7 +141,10 @@ impl IdQueryBuilder {
     /// Counts all documents of the root type. Execute it via the client's
     /// GraphQL executor and read `data._count`.
     pub fn build_count_request(&self) -> GraphQLRequest {
-        GraphQLRequest::new(format!("query {{\n  _count({}: {{}})\n}}\n", self.root_type))
+        GraphQLRequest::new(format!(
+            "query {{\n  _count({}: {{}})\n}}\n",
+            self.root_type
+        ))
     }
 }
 

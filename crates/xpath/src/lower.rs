@@ -112,14 +112,18 @@ fn axis_steps_to_ir(steps: &[StepExprS]) -> Result<Vec<ir::Step>> {
     }
 
     if pending_descendant {
-        return Err(XPathError::unsupported("trailing `//` with no following step"));
+        return Err(XPathError::unsupported(
+            "trailing `//` with no following step",
+        ));
     }
     Ok(out)
 }
 
 fn node_test_to_ir(test: &NodeTest) -> Result<ir::NodeTest> {
     match test {
-        NodeTest::NameTest(NameTest::Name(n)) => Ok(ir::NodeTest::Name(n.value.local_name().to_string())),
+        NodeTest::NameTest(NameTest::Name(n)) => {
+            Ok(ir::NodeTest::Name(n.value.local_name().to_string()))
+        }
         NodeTest::NameTest(NameTest::Star) => Ok(ir::NodeTest::Wildcard),
         NodeTest::NameTest(other) => Err(XPathError::unsupported(format!("name test {other:?}"))),
         NodeTest::KindTest(kind) => Err(XPathError::unsupported(format!("kind test {kind:?}"))),
@@ -168,7 +172,11 @@ fn cmp_op(op: BinaryOperator) -> Result<ir::CmpOp> {
         GenLe | ValueLe => ir::CmpOp::Le,
         GenGt | ValueGt => ir::CmpOp::Gt,
         GenGe | ValueGe => ir::CmpOp::Ge,
-        other => return Err(XPathError::unsupported(format!("{other:?} operator in predicate"))),
+        other => {
+            return Err(XPathError::unsupported(format!(
+                "{other:?} operator in predicate"
+            )))
+        }
     })
 }
 

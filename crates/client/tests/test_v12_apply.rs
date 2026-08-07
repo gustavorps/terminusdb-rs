@@ -72,7 +72,10 @@ mod tests {
                 let doc = client
                     .get_document("Note/n1", &main, GetOpts::default())
                     .await?;
-                assert_eq!(doc.get("text").and_then(|v| v.as_str()), Some("from feature"));
+                assert_eq!(
+                    doc.get("text").and_then(|v| v.as_str()),
+                    Some("from feature")
+                );
                 Ok(())
             })
             .await

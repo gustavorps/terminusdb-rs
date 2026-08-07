@@ -120,7 +120,12 @@ fn parse_enum(obj: &serde_json::Map<String, Value>) -> Result<RawEnum> {
     let values = obj
         .get(keyword::VALUE)
         .and_then(Value::as_array)
-        .map(|arr| arr.iter().filter_map(Value::as_str).map(str::to_string).collect())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect()
+        })
         .unwrap_or_default();
     Ok(RawEnum { id, values })
 }
@@ -142,7 +147,13 @@ fn parse_class(obj: &serde_json::Map<String, Value>, tagged_union: bool) -> Resu
         }
         properties.push(parse_property(key, val, tagged_union)?);
     }
-    Ok(RawClass { id, is_abstract, is_subdocument, inherits, properties })
+    Ok(RawClass {
+        id,
+        is_abstract,
+        is_subdocument,
+        inherits,
+        properties,
+    })
 }
 
 fn parse_property(name: &str, val: &Value, force_nullable: bool) -> Result<RawProperty> {
@@ -169,7 +180,12 @@ fn parse_property(name: &str, val: &Value, force_nullable: bool) -> Result<RawPr
                     FormatError::SchemaParse(format!("property `{name}` is missing `@class`"))
                 })?
                 .to_string();
-            Ok(RawProperty { name: name.to_string(), class, family: Some(family), force_nullable })
+            Ok(RawProperty {
+                name: name.to_string(),
+                class,
+                family: Some(family),
+                force_nullable,
+            })
         }
         other => Err(FormatError::SchemaParse(format!(
             "property `{name}` has unexpected value {other}"
@@ -180,9 +196,9 @@ fn parse_property(name: &str, val: &Value, force_nullable: bool) -> Result<RawPr
 /// `@oneOf` is an array of objects, each mapping property name → range. All such
 /// properties are mutually exclusive, hence nullable.
 fn parse_one_of(val: &Value, out: &mut Vec<RawProperty>) -> Result<()> {
-    let groups = val
-        .as_array()
-        .ok_or_else(|| FormatError::SchemaParse("`@oneOf` must be an array of property groups".into()))?;
+    let groups = val.as_array().ok_or_else(|| {
+        FormatError::SchemaParse("`@oneOf` must be an array of property groups".into())
+    })?;
     for group in groups {
         let obj = group
             .as_object()
@@ -200,9 +216,11 @@ fn parse_one_of(val: &Value, out: &mut Vec<RawProperty>) -> Result<()> {
 fn parse_inherits(val: Option<&Value>) -> Vec<String> {
     match val {
         Some(Value::String(s)) => vec![s.clone()],
-        Some(Value::Array(arr)) => {
-            arr.iter().filter_map(Value::as_str).map(str::to_string).collect()
-        }
+        Some(Value::Array(arr)) => arr
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_string)
+            .collect(),
         _ => Vec::new(),
     }
 }

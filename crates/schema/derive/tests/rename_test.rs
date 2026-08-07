@@ -1,4 +1,4 @@
-use terminusdb_schema::{ToTDBInstance};
+use terminusdb_schema::ToTDBInstance;
 use terminusdb_schema_derive::TerminusDBModel;
 
 #[derive(TerminusDBModel, Debug, Clone)]

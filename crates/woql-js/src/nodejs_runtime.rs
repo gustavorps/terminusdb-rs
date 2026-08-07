@@ -103,7 +103,11 @@ mod tests {
     fn test_parse_simple_triple() {
         let query = r#"triple("v:Subject", "v:Predicate", "v:Object")"#;
         let result = parse_js_woql(query);
-        assert!(result.is_ok(), "Failed to parse simple triple: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "Failed to parse simple triple: {:?}",
+            result.err()
+        );
 
         let json_ld = result.unwrap();
         assert!(json_ld.is_object());
@@ -120,7 +124,11 @@ mod tests {
             )
         "#;
         let result = parse_js_woql(query);
-        assert!(result.is_ok(), "Failed to parse select query: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "Failed to parse select query: {:?}",
+            result.err()
+        );
 
         let json_ld = result.unwrap();
         assert!(json_ld.is_object());

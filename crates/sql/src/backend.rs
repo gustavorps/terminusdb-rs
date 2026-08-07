@@ -54,9 +54,10 @@ mod client_impl {
             let spec = BranchSpec::with_branch(db, branch_name);
             // A single call that proves the branch exists and auth is valid, and
             // yields the concrete commit to pin.
-            let commit = self.get_latest_commit_id(&spec).await.map_err(|_| {
-                SqlError::BranchNotFound(branch_name.to_string(), db.to_string())
-            })?;
+            let commit = self
+                .get_latest_commit_id(&spec)
+                .await
+                .map_err(|_| SqlError::BranchNotFound(branch_name.to_string(), db.to_string()))?;
             Ok(commit.as_str().to_string())
         }
 

@@ -1,6 +1,4 @@
-use crate::{
-    Instance, InstanceProperty, RelationValue, Schema, SetCardinality, TypeFamily,
-};
+use crate::{Instance, InstanceProperty, RelationValue, Schema, SetCardinality, TypeFamily};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Errors that can occur during instance validation against a schema

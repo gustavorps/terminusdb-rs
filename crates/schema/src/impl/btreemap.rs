@@ -780,7 +780,7 @@ impl<
 mod tests {
     use super::*;
     use crate as terminusdb_schema;
-    
+
     use crate::ToSchemaProperty;
     use chrono::{DateTime, NaiveTime, TimeZone, Utc};
     use terminusdb_schema_derive::TerminusDBModel;
@@ -793,7 +793,8 @@ mod tests {
 
     #[test]
     fn test_btreemap_schema_property() {
-        let property = <BTreeMap<String, Value> as ToSchemaProperty<()>>::to_schema_property("metadata");
+        let property =
+            <BTreeMap<String, Value> as ToSchemaProperty<()>>::to_schema_property("metadata");
         assert_eq!(property.name, "metadata");
         assert_eq!(property.class, JSON);
     }

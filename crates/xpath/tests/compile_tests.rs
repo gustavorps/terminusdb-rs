@@ -54,7 +54,10 @@ fn flagship_compiles_to_triple_chain() {
         panic!("expected Triple");
     };
     assert_eq!(t0.subject, NodeValue::Node("MyModel/1234".to_string()));
-    assert_eq!(t0.predicate, NodeValue::Node("@schema:submodel".to_string()));
+    assert_eq!(
+        t0.predicate,
+        NodeValue::Node("@schema:submodel".to_string())
+    );
     assert_eq!(t0.object, Value::Variable("x0".to_string()));
 
     // submodel -> @prop (value property, the result)
@@ -228,10 +231,7 @@ fn union_compiles_to_or() {
     // each branch ends by binding u0 (via Equals) — branch var names are disjoint
     for branch in &or.or {
         let Query::And(and) = branch else { panic!() };
-        assert!(and
-            .and
-            .iter()
-            .any(|q| matches!(q, Query::Equals(_))));
+        assert!(and.and.iter().any(|q| matches!(q, Query::Equals(_))));
     }
 }
 
@@ -251,10 +251,7 @@ fn xpath_format_macro() {
     assert_eq!(compiled.result_var, "x1");
 
     // The runtime parse check: a malformed template is an Err, not a panic.
-    assert!(matches!(
-        xpath!("{}", "///"),
-        Err(XPathError::Parse(_))
-    ));
+    assert!(matches!(xpath!("{}", "///"), Err(XPathError::Parse(_))));
 }
 
 /// Constructs outside the supported subset are rejected explicitly.

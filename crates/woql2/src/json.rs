@@ -84,7 +84,10 @@ mod tests {
             graph: None,
         });
         let json = q.to_woql_json();
-        assert_eq!(json["graph"], "instance", "None graph should default to instance");
+        assert_eq!(
+            json["graph"], "instance",
+            "None graph should default to instance"
+        );
         assert!(json["graph"].is_string());
     }
 
@@ -185,7 +188,13 @@ mod tests {
             without_default: None,
         };
         let json = probe.to_instance(None).to_json();
-        assert_eq!(json["with_default"], "instance", "annotated None -> default");
-        assert!(json["without_default"].is_null(), "un-annotated None -> null");
+        assert_eq!(
+            json["with_default"], "instance",
+            "annotated None -> default"
+        );
+        assert!(
+            json["without_default"].is_null(),
+            "un-annotated None -> null"
+        );
     }
 }

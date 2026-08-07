@@ -22,7 +22,7 @@ pub use xsdtype::*;
 pub mod json;
 pub use field::*;
 pub use id::*;
-pub use iri::{TdbIRI, DEFAULT_DATA_BASE, strip_schema_prefix};
+pub use iri::{strip_schema_prefix, TdbIRI, DEFAULT_DATA_BASE};
 // `json_ld` now lives under `json/`; re-exported at the crate root so the
 // `terminusdb_schema::json_ld::*` path keeps resolving.
 pub use json::json_ld;

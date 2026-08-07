@@ -1,9 +1,8 @@
 use crate::{
-    json::{InstancePropertyFromJson, ToJson}, PrimitiveValue, ToSchemaClass, JSON,
+    json::{InstancePropertyFromJson, ToJson},
+    PrimitiveValue, ToSchemaClass, JSON,
 };
-use crate::{
-    FromInstanceProperty, InstanceProperty, Schema, ToInstanceProperty,
-};
+use crate::{FromInstanceProperty, InstanceProperty, Schema, ToInstanceProperty};
 use serde_json::{Map, Value};
 
 impl ToJson for serde_json::Value {

@@ -95,7 +95,10 @@ mod tests {
     fn langstring_is_text_and_unknown_is_other() {
         assert_eq!(classify_datatype(RDF_LANGSTRING_IRI), XsdCategory::Text);
         assert_eq!(classify_datatype("rdf:langString"), XsdCategory::Text);
-        assert_eq!(classify_datatype("http://example.com/my#Type"), XsdCategory::Other);
+        assert_eq!(
+            classify_datatype("http://example.com/my#Type"),
+            XsdCategory::Other
+        );
         assert_eq!(classify_datatype("xsd:hexBinary"), XsdCategory::Binary);
     }
 }

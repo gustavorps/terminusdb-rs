@@ -70,7 +70,10 @@ fn all<'a>(v: &'a Value, ty: &str) -> Vec<&'a Value> {
 }
 
 fn node_of(v: &Value, key: &str) -> Option<String> {
-    v.get(key)?.get("node").and_then(Value::as_str).map(String::from)
+    v.get(key)?
+        .get("node")
+        .and_then(Value::as_str)
+        .map(String::from)
 }
 fn var_field(v: &Value, key: &str) -> Option<String> {
     v.get(key)?
@@ -125,7 +128,10 @@ fn simple_select_binds_iri_to_subject_and_name_to_a_triple() {
     // iri projects the subject variable itself.
     assert_eq!(var_of(&q, "iri"), subj);
     // name projects the object var of the @schema:name triple.
-    assert_eq!(var_of(&q, "name"), obj_var_for_pred(&j, "@schema:name").unwrap());
+    assert_eq!(
+        var_of(&q, "name"),
+        obj_var_for_pred(&j, "@schema:name").unwrap()
+    );
     // No Distinct in a plain (bag) SELECT.
     assert!(all(&j, "Distinct").is_empty());
 }
@@ -153,7 +159,10 @@ fn where_equals_string_uses_equals_value() {
     let eqs = all(&j, "Equals");
     assert_eq!(eqs.len(), 1);
     let name_var = obj_var_for_pred(&j, "@schema:name").unwrap();
-    assert_eq!(var_field(eqs[0], "left").as_deref(), Some(name_var.as_str()));
+    assert_eq!(
+        var_field(eqs[0], "left").as_deref(),
+        Some(name_var.as_str())
+    );
 }
 
 #[test]
@@ -185,7 +194,11 @@ fn nullable_selected_column_is_optional() {
     let q = compile("SELECT bio FROM person");
     let j = wj(&q);
     let opt = all(&j, "Optional");
-    assert_eq!(opt.len(), 1, "bio is Optional-cardinality → wrapped in Optional");
+    assert_eq!(
+        opt.len(),
+        1,
+        "bio is Optional-cardinality → wrapped in Optional"
+    );
     // The optional wraps the @schema:bio triple.
     assert_eq!(obj_var_for_pred(opt[0], "@schema:bio").is_some(), true);
 }
@@ -242,7 +255,8 @@ fn inner_join_unifies_object_ref_with_target_subject() {
 
 #[test]
 fn left_join_wraps_right_side_in_one_optional() {
-    let q = compile("SELECT p.name, c.name FROM person p LEFT JOIN company c ON p.employer = c.iri");
+    let q =
+        compile("SELECT p.name, c.name FROM person p LEFT JOIN company c ON p.employer = c.iri");
     let j = wj(&q);
     let opt = all(&j, "Optional");
     assert_eq!(opt.len(), 1, "exactly one Optional for the nullable side");
@@ -273,14 +287,22 @@ fn literal_type_matrix() {
 
     // boolean -> bare JSON bool
     let j = wj(&compile("SELECT name FROM person WHERE active = true"));
-    assert_eq!(all(&j, "Equals")[0]["right"]["data"], serde_json::json!(true));
+    assert_eq!(
+        all(&j, "Equals")[0]["right"]["data"],
+        serde_json::json!(true)
+    );
 
     // string -> bare JSON string
     let j = wj(&compile("SELECT name FROM person WHERE name = 'Jane'"));
-    assert_eq!(all(&j, "Equals")[0]["right"]["data"], serde_json::json!("Jane"));
+    assert_eq!(
+        all(&j, "Equals")[0]["right"]["data"],
+        serde_json::json!("Jane")
+    );
 
     // date -> bare JSON string
-    let j = wj(&compile("SELECT name FROM person WHERE born > DATE '2000-01-01'"));
+    let j = wj(&compile(
+        "SELECT name FROM person WHERE born > DATE '2000-01-01'",
+    ));
     assert_eq!(
         all(&j, "Greater")[0]["right"]["data"],
         serde_json::json!("2000-01-01")
@@ -297,7 +319,10 @@ fn aliased_select_with_order_by_projected_away_column() {
     // The projected column keeps its alias and binds the @schema:name triple var.
     assert_eq!(q.projection.len(), 1);
     assert_eq!(q.projection[0].sql_name, "n");
-    assert_eq!(var_of(&q, "n"), obj_var_for_pred(&j, "@schema:name").unwrap());
+    assert_eq!(
+        var_of(&q, "n"),
+        obj_var_for_pred(&j, "@schema:name").unwrap()
+    );
     // ORDER BY is on the age var (which is present in the core).
     assert_eq!(all(&j, "OrderBy").len(), 1);
 }

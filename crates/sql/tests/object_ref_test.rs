@@ -61,7 +61,8 @@ mod tests {
                     client.insert_instance(&b, args.clone()).await?;
                 }
 
-                let session = Session::open(client.clone(), &spec.db, spec.branch.as_deref()).await?;
+                let session =
+                    Session::open(client.clone(), &spec.db, spec.branch.as_deref()).await?;
                 f(session, spec).await
             })
             .await
@@ -88,7 +89,9 @@ mod tests {
         with_session(|session, _spec| async move {
             let book = session.catalog().table("book").unwrap();
             match &book.column("author").unwrap().kind {
-                ColumnKind::ObjectRef { target_class_iri } => assert_eq!(target_class_iri, "Author"),
+                ColumnKind::ObjectRef { target_class_iri } => {
+                    assert_eq!(target_class_iri, "Author")
+                }
                 other => panic!("expected ObjectRef, got {other:?}"),
             }
             Ok(())
@@ -103,32 +106,36 @@ mod tests {
     async fn nested_model_reference() -> anyhow::Result<()> {
         let server = TerminusDBServer::test_instance().await?;
         server
-            .with_db_schema::<(Book, Author), _, _, _>("sql_objref_nested", |client, spec| async move {
-                let args = DocumentInsertArgs::from(spec.clone());
-                // The 3rd tuple element is an `Author` value, not a `&str` id.
-                client
-                    .insert_instance(
-                        &Book::from((
-                            "silmarillion",
-                            "The Silmarillion",
-                            Author::from(("tolkien", "J.R.R. Tolkien")),
-                        )),
-                        args.clone(),
-                    )
-                    .await?;
+            .with_db_schema::<(Book, Author), _, _, _>(
+                "sql_objref_nested",
+                |client, spec| async move {
+                    let args = DocumentInsertArgs::from(spec.clone());
+                    // The 3rd tuple element is an `Author` value, not a `&str` id.
+                    client
+                        .insert_instance(
+                            &Book::from((
+                                "silmarillion",
+                                "The Silmarillion",
+                                Author::from(("tolkien", "J.R.R. Tolkien")),
+                            )),
+                            args.clone(),
+                        )
+                        .await?;
 
-                let session = Session::open(client.clone(), &spec.db, spec.branch.as_deref()).await?;
-                // The nested author was created and is reachable through the link.
-                let r = session
-                    .run(
-                        "SELECT b.title AS title, a.name AS author \
+                    let session =
+                        Session::open(client.clone(), &spec.db, spec.branch.as_deref()).await?;
+                    // The nested author was created and is reachable through the link.
+                    let r = session
+                        .run(
+                            "SELECT b.title AS title, a.name AS author \
                          FROM book b JOIN author a ON b.author = a.iri",
-                    )
-                    .await?;
-                assert_eq!(col(&r, "title"), vec!["The Silmarillion"]);
-                assert_eq!(col(&r, "author"), vec!["J.R.R. Tolkien"]);
-                Ok(())
-            })
+                        )
+                        .await?;
+                    assert_eq!(col(&r, "title"), vec!["The Silmarillion"]);
+                    assert_eq!(col(&r, "author"), vec!["J.R.R. Tolkien"]);
+                    Ok(())
+                },
+            )
             .await
     }
 

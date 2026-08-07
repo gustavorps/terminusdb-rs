@@ -233,7 +233,7 @@ impl<Parent> InstancePropertyFromJson<Parent> for NaiveDate {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     use crate::ToSchemaProperty;
     use chrono::Timelike;
 

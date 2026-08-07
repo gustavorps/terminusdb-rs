@@ -34,14 +34,11 @@ use crate::result::ResponseWithHeaders;
 /// (with the `@type` marker stripped) for a `Binding` record, `None` for
 /// `PrefaceRecord`/`PostscriptRecord`/blank lines, and an error for a trailing
 /// `api:ErrorResponse` record.
-fn parse_woql_stream_line(
-    line: &[u8],
-) -> anyhow::Result<Option<serde_json::Map<String, Value>>> {
+fn parse_woql_stream_line(line: &[u8]) -> anyhow::Result<Option<serde_json::Map<String, Value>>> {
     if line.is_empty() {
         return Ok(None);
     }
-    let val: Value =
-        serde_json::from_slice(line).context("invalid ndjson line in WOQL stream")?;
+    let val: Value = serde_json::from_slice(line).context("invalid ndjson line in WOQL stream")?;
     match val.get("@type").and_then(|t| t.as_str()) {
         Some("Binding") => {
             if let Value::Object(mut map) = val {
@@ -51,9 +48,7 @@ fn parse_woql_stream_line(
                 Ok(None)
             }
         }
-        Some("api:ErrorResponse") => {
-            Err(anyhow::anyhow!("streaming WOQL error: {}", val))
-        }
+        Some("api:ErrorResponse") => Err(anyhow::anyhow!("streaming WOQL error: {}", val)),
         _ => Ok(None),
     }
 }
@@ -389,8 +384,9 @@ impl super::client::TerminusDBHttpClient {
         &self,
         spec: Option<BranchSpec>,
         query: Woql2Query,
-    ) -> anyhow::Result<impl futures_util::Stream<Item = anyhow::Result<serde_json::Map<String, Value>>>>
-    {
+    ) -> anyhow::Result<
+        impl futures_util::Stream<Item = anyhow::Result<serde_json::Map<String, Value>>>,
+    > {
         use futures_util::StreamExt;
 
         let uri = match &spec {

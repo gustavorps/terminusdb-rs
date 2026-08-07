@@ -75,10 +75,17 @@ async fn seed(
 ) -> anyhow::Result<String> {
     let args = DocumentInsertArgs::from(spec.clone());
     client.insert_entity_schema::<OrdBook>(args.clone()).await?;
-    client.insert_entity_schema::<OrdChapter>(args.clone()).await?;
+    client
+        .insert_entity_schema::<OrdChapter>(args.clone())
+        .await?;
 
     let book_id = client
-        .insert_instance(&OrdBook { title: "Book".into() }, args.clone())
+        .insert_instance(
+            &OrdBook {
+                title: "Book".into(),
+            },
+            args.clone(),
+        )
         .await?
         .root_id
         .clone();
@@ -111,11 +118,11 @@ async fn reverse_relation_orders_children_by_sort_key(client: _, spec: _) -> any
     };
 
     let asc = OrdBook::find(EntityIDFor::<OrdBook>::new_untyped(&book_id)?)
-        .with_opts::<OrdChapter, (), OrdChapterOrdering>(
-            RelationOpts::new().order_by(OrdChapterOrdering {
+        .with_opts::<OrdChapter, (), OrdChapterOrdering>(RelationOpts::new().order_by(
+            OrdChapterOrdering {
                 sort_key: Some(TerminusOrdering::Asc),
-            }),
-        )
+            },
+        ))
         .with_client(&client)
         .execute(&spec)
         .await?;
@@ -126,11 +133,11 @@ async fn reverse_relation_orders_children_by_sort_key(client: _, spec: _) -> any
     );
 
     let desc = OrdBook::find(EntityIDFor::<OrdBook>::new_untyped(&book_id)?)
-        .with_opts::<OrdChapter, (), OrdChapterOrdering>(
-            RelationOpts::new().order_by(OrdChapterOrdering {
+        .with_opts::<OrdChapter, (), OrdChapterOrdering>(RelationOpts::new().order_by(
+            OrdChapterOrdering {
                 sort_key: Some(TerminusOrdering::Desc),
-            }),
-        )
+            },
+        ))
         .with_client(&client)
         .execute(&spec)
         .await?;
@@ -157,7 +164,11 @@ async fn top_level_query_orders_by_sort_key(client: _, spec: _) -> anyhow::Resul
         .execute(&spec)
         .await?;
 
-    let headings: Vec<String> = desc.get::<OrdChapter>()?.into_iter().map(|c| c.heading).collect();
+    let headings: Vec<String> = desc
+        .get::<OrdChapter>()?
+        .into_iter()
+        .map(|c| c.heading)
+        .collect();
     assert_eq!(
         headings,
         vec!["third", "second", "first"],

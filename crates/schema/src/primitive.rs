@@ -4,12 +4,11 @@
 
 // todo: parse XSD instead, but where is it?
 
-
 use refined::{boundable::signed::Positive, Refinement};
 
 use crate::{
-    Instance, InstanceProperty, Primitive, PrimitiveValue, RelationValue,
-    Schema, ToInstanceProperty, ToMaybeTDBSchema, ToSchemaClass,
+    Instance, InstanceProperty, Primitive, PrimitiveValue, RelationValue, Schema,
+    ToInstanceProperty, ToMaybeTDBSchema, ToSchemaClass,
 };
 
 // The `sys:*` system vocabulary now lives in `terminusdb-format`; re-exported
@@ -68,7 +67,6 @@ pub use terminusdb_format::sys::{JSON, JSON_DOCUMENT, UNIT};
 | xsd:Name |	XML Names |
 | xsd:NCName |	XML NCNames |
  */
-
 // The XSD datatype classifier and the `xsd:*` CURIE constants now live in
 // `terminusdb-format`. Re-export both so `terminusdb_schema::is_primitive` and
 // `terminusdb_schema::{STRING, INTEGER, ...}` keep resolving for dependents.

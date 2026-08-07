@@ -41,9 +41,7 @@ impl SseAuthApply for reqwest::RequestBuilder {
     fn apply_sse_auth(self, manager: &SseManagerInner) -> reqwest::RequestBuilder {
         match &manager.auth {
             Some(AuthMethod::Bearer(token)) => self.bearer_auth(token),
-            Some(AuthMethod::ApiKey(key)) => {
-                self.header("Authorization", format!("Apikey {key}"))
-            }
+            Some(AuthMethod::ApiKey(key)) => self.header("Authorization", format!("Apikey {key}")),
             _ => self.basic_auth(&manager.user, Some(&manager.pass)),
         }
     }
@@ -51,12 +49,7 @@ impl SseAuthApply for reqwest::RequestBuilder {
 
 impl SseManager {
     /// Create a new SSE manager
-    pub fn new(
-        endpoint: String,
-        user: String,
-        pass: String,
-        auth: Option<AuthMethod>,
-    ) -> Self {
+    pub fn new(endpoint: String, user: String, pass: String, auth: Option<AuthMethod>) -> Self {
         Self {
             inner: Arc::new(SseManagerInner {
                 endpoint,

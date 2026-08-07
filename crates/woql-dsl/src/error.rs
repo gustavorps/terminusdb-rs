@@ -5,10 +5,7 @@ pub type ParseResult<T> = Result<T, ParseError>;
 #[derive(Error, Debug)]
 pub enum ParseError {
     #[error("Parse error at position {position}: {message}")]
-    ParseError {
-        position: usize,
-        message: String,
-    },
+    ParseError { position: usize, message: String },
 
     #[error("Unexpected end of input")]
     UnexpectedEof,

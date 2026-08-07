@@ -96,9 +96,19 @@ async fn main() -> anyhow::Result<()> {
         Company::from((name, founded, Address::from((city, country))))
     };
     let employees = Employee::from_tuples([
-        ("alice", "Alice", 95000, company("Acme Corp", 1999, "London", "UK")),
+        (
+            "alice",
+            "Alice",
+            95000,
+            company("Acme Corp", 1999, "London", "UK"),
+        ),
         ("bob", "Bob", 80000, company("Globex", 2010, "Berlin", "DE")),
-        ("carol", "Carol", 120000, company("Acme Corp", 1999, "London", "UK")),
+        (
+            "carol",
+            "Carol",
+            120000,
+            company("Acme Corp", 1999, "London", "UK"),
+        ),
     ]);
 
     // with_db_seed inserts the Employee schema tree (Company + Address are
@@ -124,44 +134,96 @@ async fn main() -> anyhow::Result<()> {
             // the `i64` rows and the final `Employee` model) and asserts it — the
             // walkthrough both shows and verifies exactly what comes out.
 
-            present::<String>(&client, &spec, 1,
+            present::<String>(
+                &client,
+                &spec,
+                1,
                 "Value property — `@attr` reads a literal.",
-                &doc(&alice, "/@name"), vec!["Alice".into()]).await?;
+                &doc(&alice, "/@name"),
+                vec!["Alice".into()],
+            )
+            .await?;
 
-            present::<i64>(&client, &spec, 2,
+            present::<i64>(
+                &client,
+                &spec,
+                2,
                 "Numeric value property — deserialized as `i64`, not a string.",
-                &doc(&alice, "/@salary"), vec![95000]).await?;
+                &doc(&alice, "/@salary"),
+                vec![95000],
+            )
+            .await?;
 
-            present::<String>(&client, &spec, 3,
+            present::<String>(
+                &client,
+                &spec,
+                3,
                 "Object-property hop — a child step follows an edge to another node.",
-                &doc(&alice, "/employer/@name"), vec!["Acme Corp".into()]).await?;
+                &doc(&alice, "/employer/@name"),
+                vec!["Acme Corp".into()],
+            )
+            .await?;
 
-            present::<String>(&client, &spec, 4,
+            present::<String>(
+                &client,
+                &spec,
+                4,
                 "Multi-hop — employer, then into its headquarters, then read the city.",
-                &doc(&alice, "/employer/headquarters/@city"), vec!["London".into()]).await?;
+                &doc(&alice, "/employer/headquarters/@city"),
+                vec!["London".into()],
+            )
+            .await?;
 
-            present::<String>(&client, &spec, 5,
+            present::<String>(
+                &client,
+                &spec,
+                5,
                 "`//` descendant — reach `headquarters` via ANY chain of edges.",
-                &doc(&alice, "//headquarters/@city"), vec!["London".into()]).await?;
+                &doc(&alice, "//headquarters/@city"),
+                vec!["London".into()],
+            )
+            .await?;
 
-            present::<i64>(&client, &spec, 6,
+            present::<i64>(
+                &client,
+                &spec,
+                6,
                 "Predicate (numeric filter) on a hopped node; return the founding year.",
-                &doc(&carol, "/employer[@founded > 1990]/@founded"), vec![1999]).await?;
+                &doc(&carol, "/employer[@founded > 1990]/@founded"),
+                vec![1999],
+            )
+            .await?;
 
-            present::<String>(&client, &spec, 7,
+            present::<String>(
+                &client,
+                &spec,
+                7,
                 "Predicate (nested relative path) — filter by the HQ's country.",
                 &doc(&alice, r#"/employer[headquarters/@country = "UK"]/@name"#),
-                vec!["Acme Corp".into()]).await?;
+                vec!["Acme Corp".into()],
+            )
+            .await?;
 
-            present::<String>(&client, &spec, 8,
+            present::<String>(
+                &client,
+                &spec,
+                8,
                 "Relative path (no `document()`) — scans ALL documents for employers' names.",
-                "employer/@name", vec!["Acme Corp".into(), "Globex".into()]).await?;
+                "employer/@name",
+                vec!["Acme Corp".into(), "Globex".into()],
+            )
+            .await?;
 
             // A node result read back as its full typed model — nested
             // subdocuments and all. The XPath filters out the models for you.
-            let employees = present_model::<Employee>(&client, &spec, 9,
+            let employees = present_model::<Employee>(
+                &client,
+                &spec,
+                9,
                 "Bare `document(...)` selects the node — read it back as a full model.",
-                &doc(&alice, "")).await?;
+                &doc(&alice, ""),
+            )
+            .await?;
             assert_eq!(employees.len(), 1);
             assert_eq!(employees[0].employer.headquarters.city, "London");
             println!();
@@ -212,7 +274,11 @@ async fn read_models<M: serde::de::DeserializeOwned + std::fmt::Debug>(
     let res = client
         .query::<HashMap<String, M>>(Some(spec.clone()), query)
         .await?;
-    Ok(res.bindings.into_iter().filter_map(|mut b| b.remove("Doc")).collect())
+    Ok(res
+        .bindings
+        .into_iter()
+        .filter_map(|mut b| b.remove("Doc"))
+        .collect())
 }
 
 /// Print the case header + XPath + the generated WOQL (DSL and JSON-LD).
@@ -283,7 +349,10 @@ where
 
 /// Last segment of a type name (`showcase::Employee` → `Employee`).
 fn short_type<T>() -> &'static str {
-    std::any::type_name::<T>().rsplit("::").next().unwrap_or("?")
+    std::any::type_name::<T>()
+        .rsplit("::")
+        .next()
+        .unwrap_or("?")
 }
 
 // ===========================================================================

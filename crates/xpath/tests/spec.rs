@@ -156,7 +156,13 @@ mod tests {
             // numeric value
             assert_xpath(&client, &spec, &fmt("{jane}/@age", &ids), &["30"]).await?;
             // child step = object-property hop, then value
-            assert_xpath(&client, &spec, &fmt("{jane}/address/@city", &ids), &["Berlin"]).await?;
+            assert_xpath(
+                &client,
+                &spec,
+                &fmt("{jane}/address/@city", &ids),
+                &["Berlin"],
+            )
+            .await?;
             Ok(())
         })
         .await
@@ -176,7 +182,13 @@ mod tests {
     async fn predicates() -> anyhow::Result<()> {
         with_dataset(|client, spec, _ids| async move {
             // equality predicate (string)
-            assert_xpath(&client, &spec, r#"address[@city = "Berlin"]/@zip"#, &["10115"]).await?;
+            assert_xpath(
+                &client,
+                &spec,
+                r#"address[@city = "Berlin"]/@zip"#,
+                &["10115"],
+            )
+            .await?;
             // comparison predicate (int)
             assert_xpath(&client, &spec, "address[@zip > 70000]/@city", &["Paris"]).await?;
             // existence predicate
@@ -193,10 +205,20 @@ mod tests {
             // — both taken from the typed id, never hand-formatted.
             let short = ids.jane.typed().to_string();
             let full = ids.jane.iri_string();
-            assert_xpath(&client, &spec, &format!(r#"document("{short}")/@name"#), &["Jane"])
-                .await?;
-            assert_xpath(&client, &spec, &format!(r#"document("{full}")/@name"#), &["Jane"])
-                .await?;
+            assert_xpath(
+                &client,
+                &spec,
+                &format!(r#"document("{short}")/@name"#),
+                &["Jane"],
+            )
+            .await?;
+            assert_xpath(
+                &client,
+                &spec,
+                &format!(r#"document("{full}")/@name"#),
+                &["Jane"],
+            )
+            .await?;
             Ok(())
         })
         .await
@@ -205,7 +227,13 @@ mod tests {
     #[tokio::test]
     async fn document_matches_relative() -> anyhow::Result<()> {
         with_dataset(|client, spec, ids| async move {
-            assert_xpath(&client, &spec, &fmt("{john}/address/@city", &ids), &["Paris"]).await?;
+            assert_xpath(
+                &client,
+                &spec,
+                &fmt("{john}/address/@city", &ids),
+                &["Paris"],
+            )
+            .await?;
             Ok(())
         })
         .await
@@ -276,8 +304,8 @@ mod tests {
     async fn descendant_predicate_attr() -> anyhow::Result<()> {
         use terminusdb_xpath::builder::{attr, child, doc};
         with_dataset(|client, spec, ids| async move {
-            let q = doc(ids.jane.clone()) >> child("address").filter(attr("zip").eq(10115))
-                / attr("city");
+            let q = doc(ids.jane.clone())
+                >> child("address").filter(attr("zip").eq(10115)) / attr("city");
             assert_compiled(&client, &spec, &q.compile()?, &["Berlin"]).await?;
             Ok(())
         })
@@ -304,7 +332,13 @@ mod tests {
         with_dataset(|client, spec, ids| async move {
             // `//address` reaches the address node via a star over any predicate
             // (an omitted path predicate), then `/@city` reads its value.
-            assert_xpath(&client, &spec, &fmt("{jane}//address/@city", &ids), &["Berlin"]).await?;
+            assert_xpath(
+                &client,
+                &spec,
+                &fmt("{jane}//address/@city", &ids),
+                &["Berlin"],
+            )
+            .await?;
             Ok(())
         })
         .await

@@ -15,8 +15,8 @@ fn main() {
     // On Linux the embed also needs the packed swipl home; only treat the cache
     // as complete when both artifacts are present.
     #[cfg(target_os = "linux")]
-    let cache_complete = binary_path.exists()
-        && Path::new(&out_dir).join("swipl-home.tar.gz").exists();
+    let cache_complete =
+        binary_path.exists() && Path::new(&out_dir).join("swipl-home.tar.gz").exists();
     #[cfg(not(target_os = "linux"))]
     let cache_complete = binary_path.exists();
 
@@ -36,7 +36,10 @@ fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
 
     if target != host && !target.is_empty() && !host.is_empty() {
-        println!("cargo:warning=Cross-compilation detected: {} -> {}", host, target);
+        println!(
+            "cargo:warning=Cross-compilation detected: {} -> {}",
+            host, target
+        );
 
         // Try to use pre-built binary
         let prebuilt_dir = PathBuf::from(&manifest_dir).join("prebuilt").join(&target);
@@ -131,16 +134,21 @@ fn main() {
                 source_path
             );
         }
-        println!("cargo:warning=Building from TERMINUSDB_SOURCE: {}", source_path);
+        println!(
+            "cargo:warning=Building from TERMINUSDB_SOURCE: {}",
+            source_path
+        );
         (source_dir, false)
     } else {
         // Check for sibling terminusdb submodule (e.g., modules/terminusdb alongside modules/terminusdb-rs)
         let workspace_root = PathBuf::from(&manifest_dir).join("../..");
         let submodule_candidates = [
-            workspace_root.join("../terminusdb"),          // sibling to terminusdb-rs workspace
+            workspace_root.join("../terminusdb"), // sibling to terminusdb-rs workspace
         ];
         let submodule = submodule_candidates.iter().find_map(|p| {
-            p.canonicalize().ok().filter(|c| c.join("Makefile").exists())
+            p.canonicalize()
+                .ok()
+                .filter(|c| c.join("Makefile").exists())
         });
 
         if let Some(dir) = submodule {
@@ -489,17 +497,24 @@ fn provide_libclang(target: &str, deps_dir: &Path) -> Option<PathBuf> {
             })
             .unwrap_or(false);
         let headers = fs::read_dir(lib.join("clang"))
-            .map(|rd| rd.flatten().any(|e| e.path().join("include").join("stddef.h").exists()))
+            .map(|rd| {
+                rd.flatten()
+                    .any(|e| e.path().join("include").join("stddef.h").exists())
+            })
             .unwrap_or(false);
         so && headers
     };
     // Cache hit.
     if has_libclang(&env_root) {
-        println!("cargo:warning=Reusing cached libclang env at {}", env_root.display());
+        println!(
+            "cargo:warning=Reusing cached libclang env at {}",
+            env_root.display()
+        );
         return Some(env_root);
     }
     // Only conda-forge linux-64/aarch64 are wired here (same as swipl).
-    if !(target.contains("linux") && (target.starts_with("x86_64") || target.starts_with("aarch64")))
+    if !(target.contains("linux")
+        && (target.starts_with("x86_64") || target.starts_with("aarch64")))
     {
         return None;
     }
@@ -692,7 +707,10 @@ fn provide_relocatable_swipl(target: &str, deps_dir: &Path) -> Result<PathBuf, S
 
     // (1) Cache hit.
     if swipl_bin.exists() {
-        println!("cargo:warning=Reusing cached SWI-Prolog env at {}", env_root.display());
+        println!(
+            "cargo:warning=Reusing cached SWI-Prolog env at {}",
+            env_root.display()
+        );
         return Ok(env_root);
     }
 
@@ -902,18 +920,27 @@ fn provide_conda_tool(tool: &CondaTool, target: &str, deps_dir: &Path) -> Option
         );
         let dl = deps_dir.join(tool.name).join(tool.file);
         if let Err(e) = download_file(&url, &dl) {
-            println!("cargo:warning=Could not download {} ({}); relying on host copy", tool.name, e);
+            println!(
+                "cargo:warning=Could not download {} ({}); relying on host copy",
+                tool.name, e
+            );
             return None;
         }
         if verify_md5(&dl, tool.md5).is_err() {
-            println!("cargo:warning={} checksum mismatch; relying on host copy", tool.name);
+            println!(
+                "cargo:warning={} checksum mismatch; relying on host copy",
+                tool.name
+            );
             return None;
         }
         dl
     };
 
     if let Err(e) = extract_conda_package(&archive, &root) {
-        println!("cargo:warning=Failed to extract {} ({}); relying on host copy", tool.name, e);
+        println!(
+            "cargo:warning=Failed to extract {} ({}); relying on host copy",
+            tool.name, e
+        );
         return None;
     }
     if !root.join(tool.probe).exists() {
@@ -929,7 +956,11 @@ fn provide_conda_tool(tool: &CondaTool, target: &str, deps_dir: &Path) -> Option
             let _ = fs::set_permissions(&bin, perms);
         }
     }
-    println!("cargo:warning=Provisioned {} at {}", tool.name, root.display());
+    println!(
+        "cargo:warning=Provisioned {} at {}",
+        tool.name,
+        root.display()
+    );
     Some(root)
 }
 
@@ -970,9 +1001,22 @@ fn bundle_aux_libs(install_root: &Path) {
 
     // Libraries we want to travel with the bundle (matched as substrings).
     const WANTED: &[&str] = &[
-        "libgmp", "libtinfo", "libncurses", "libncursesw", "libz.", "libzstd",
-        "libedit", "libreadline", "libssl", "libcrypto", "libffi", "libpcre",
-        "libpcre2", "libgomp", "libunwind", "libtcmalloc",
+        "libgmp",
+        "libtinfo",
+        "libncurses",
+        "libncursesw",
+        "libz.",
+        "libzstd",
+        "libedit",
+        "libreadline",
+        "libssl",
+        "libcrypto",
+        "libffi",
+        "libpcre",
+        "libpcre2",
+        "libgomp",
+        "libunwind",
+        "libtcmalloc",
     ];
 
     let output = match Command::new("ldd").arg(&swipl_bin).output() {
@@ -983,7 +1027,12 @@ fn bundle_aux_libs(install_root: &Path) {
     for line in text.lines() {
         // Format: "libgmp.so.10 => /usr/lib/.../libgmp.so.10 (0x...)"
         let path = match line.split("=>").nth(1) {
-            Some(rest) => rest.trim().split_whitespace().next().unwrap_or("").to_string(),
+            Some(rest) => rest
+                .trim()
+                .split_whitespace()
+                .next()
+                .unwrap_or("")
+                .to_string(),
             None => continue,
         };
         if path.is_empty() || !Path::new(&path).exists() {
@@ -1034,7 +1083,12 @@ fn build_swipl_from_source(install_root: &Path, deps_dir: &Path) -> Result<(), S
         let _ = fs::remove_dir_all(&src_dir);
         fs::create_dir_all(&src_dir).map_err(|e| e.to_string())?;
         let status = Command::new("tar")
-            .args(["xzf", tarball.to_str().unwrap(), "--strip-components=1", "-C"])
+            .args([
+                "xzf",
+                tarball.to_str().unwrap(),
+                "--strip-components=1",
+                "-C",
+            ])
             .arg(&src_dir)
             .status()
             .map_err(|e| format!("tar: {}", e))?;
@@ -1132,7 +1186,9 @@ fn pack_swipl_home(swipl_root: &Path, out_file: &Path) -> Result<(), String> {
     let encoder = builder
         .into_inner()
         .map_err(|e| format!("tar finish: {}", e))?;
-    encoder.finish().map_err(|e| format!("gzip finish: {}", e))?;
+    encoder
+        .finish()
+        .map_err(|e| format!("gzip finish: {}", e))?;
     Ok(())
 }
 
@@ -1219,10 +1275,7 @@ fn find_ca_bundle() -> Option<PathBuf> {
         "/etc/ssl/cert.pem",                  // macOS/BSD
         "/etc/ssl/ca-bundle.pem",             // openSUSE
     ];
-    CANDIDATES
-        .iter()
-        .map(PathBuf::from)
-        .find(|p| p.exists())
+    CANDIDATES.iter().map(PathBuf::from).find(|p| p.exists())
 }
 
 /// Write a small SWI-Prolog module that forces every `http_open/3` to trust the
@@ -1282,11 +1335,13 @@ fn build_terminusdb(repo_path: &Path, ctx: &DependencyContext) -> Result<(), Str
     // clang's builtin resource headers (stddef.h, ...) — pass to bindgen explicitly
     // so it finds them regardless of how it derives the resource dir from libclang.
     let clang_resource_inc = ctx.libclang_root.as_ref().and_then(|r| {
-        fs::read_dir(r.join("lib").join("clang")).ok().and_then(|rd| {
-            rd.flatten()
-                .map(|e| e.path().join("include"))
-                .find(|p| p.join("stddef.h").exists())
-        })
+        fs::read_dir(r.join("lib").join("clang"))
+            .ok()
+            .and_then(|rd| {
+                rd.flatten()
+                    .map(|e| e.path().join("include"))
+                    .find(|p| p.join("stddef.h").exists())
+            })
     });
     if let Ok(existing) = env::var("LD_LIBRARY_PATH") {
         ld_dirs.extend(env::split_paths(&existing));
@@ -1327,17 +1382,19 @@ fn build_terminusdb(repo_path: &Path, ctx: &DependencyContext) -> Result<(), Str
     // point swipl at it by overriding the `SWIPL` make variable for that target.
     let ca_bundle = find_ca_bundle();
     let swipl_override = match (&ctx.swipl_root, &ca_bundle) {
-        (Some(root), Some(ca)) => match write_swipl_certfix(root, ca) {
-            Ok(certfix) => Some(format!(
-                "SWIPL={} -l {}",
-                root.join("bin").join("swipl").display(),
-                certfix.display()
-            )),
-            Err(e) => {
-                println!("cargo:warning=Could not write swipl certfix ({}); HTTPS pack install may fail", e);
-                None
+        (Some(root), Some(ca)) => {
+            match write_swipl_certfix(root, ca) {
+                Ok(certfix) => Some(format!(
+                    "SWIPL={} -l {}",
+                    root.join("bin").join("swipl").display(),
+                    certfix.display()
+                )),
+                Err(e) => {
+                    println!("cargo:warning=Could not write swipl certfix ({}); HTTPS pack install may fail", e);
+                    None
+                }
             }
-        },
+        }
         _ => None,
     };
 

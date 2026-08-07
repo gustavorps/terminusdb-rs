@@ -61,11 +61,9 @@ pub fn parse_js_woql(query: &str) -> Result<serde_json::Value> {
     with_runtime(|runtime| {
         let ctx = JsContext::full(runtime).context("Failed to create QuickJS context")?;
 
-    ctx.with(|ctx| {
-        // Load the bundle (this defines the global parseWoql function)
-        let _: () = ctx
-            .eval(QUICKJS_BUNDLE)
-            .map_err(|e| {
+        ctx.with(|ctx| {
+            // Load the bundle (this defines the global parseWoql function)
+            let _: () = ctx.eval(QUICKJS_BUNDLE).map_err(|e| {
                 // Try to get more detailed error info
                 if let Some(exc) = ctx.catch().as_exception() {
                     if let Some(msg) = exc.message() {
@@ -75,15 +73,13 @@ pub fn parse_js_woql(query: &str) -> Result<serde_json::Value> {
                 anyhow::anyhow!("Failed to load WOQL bundle: {:?}", e)
             })?;
 
-        // Escape the query string for JavaScript
-        let escaped_query = serde_json::to_string(query)
-            .context("Failed to escape query string")?;
+            // Escape the query string for JavaScript
+            let escaped_query =
+                serde_json::to_string(query).context("Failed to escape query string")?;
 
-        // Call parseWoql with the query
-        let js_code = format!("parseWoql({})", escaped_query);
-        let result: String = ctx
-            .eval(js_code)
-            .map_err(|e| {
+            // Call parseWoql with the query
+            let js_code = format!("parseWoql({})", escaped_query);
+            let result: String = ctx.eval(js_code).map_err(|e| {
                 // Try to get more detailed error info
                 if let Some(exc) = ctx.catch().as_exception() {
                     if let Some(msg) = exc.message() {
@@ -93,9 +89,9 @@ pub fn parse_js_woql(query: &str) -> Result<serde_json::Value> {
                 anyhow::anyhow!("WOQL parse error: {:?}", e)
             })?;
 
-        // Parse the JSON result
-        serde_json::from_str(&result).context("Failed to parse JSON-LD output from QuickJS")
-    })
+            // Parse the JSON result
+            serde_json::from_str(&result).context("Failed to parse JSON-LD output from QuickJS")
+        })
     })
 }
 
@@ -107,7 +103,11 @@ mod tests {
     fn test_parse_simple_triple() {
         let query = r#"triple("v:Subject", "v:Predicate", "v:Object")"#;
         let result = parse_js_woql(query);
-        assert!(result.is_ok(), "Failed to parse simple triple: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "Failed to parse simple triple: {:?}",
+            result.err()
+        );
 
         let json_ld = result.unwrap();
         assert!(json_ld.is_object());
@@ -123,7 +123,11 @@ mod tests {
             )
         "#;
         let result = parse_js_woql(query);
-        assert!(result.is_ok(), "Failed to parse select query: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "Failed to parse select query: {:?}",
+            result.err()
+        );
 
         let json_ld = result.unwrap();
         assert!(json_ld.is_object());
@@ -144,7 +148,11 @@ mod tests {
             )
         "#;
         let result = parse_js_woql(query);
-        assert!(result.is_ok(), "Failed to parse complex query: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "Failed to parse complex query: {:?}",
+            result.err()
+        );
 
         let json_ld = result.unwrap();
         assert!(json_ld.is_object());

@@ -36,7 +36,10 @@ mod tests {
                     )
                     .await?;
 
-                eprintln!("raw_json read-back: {}", serde_json::to_string_pretty(&got)?);
+                eprintln!(
+                    "raw_json read-back: {}",
+                    serde_json::to_string_pretty(&got)?
+                );
                 // Top-level fields round-trip through the unstructured store.
                 assert_eq!(got.get("name").and_then(|v| v.as_str()), Some("Gadget"));
                 assert!(got.get("tags").is_some(), "tags array should survive");

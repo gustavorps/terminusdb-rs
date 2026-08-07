@@ -49,8 +49,11 @@ impl Catalog {
 
         let class_by_id: HashMap<&str, &RawClass> =
             raw.classes.iter().map(|c| (c.id.as_str(), c)).collect();
-        let enum_values: HashMap<&str, &Vec<String>> =
-            raw.enums.iter().map(|e| (e.id.as_str(), &e.values)).collect();
+        let enum_values: HashMap<&str, &Vec<String>> = raw
+            .enums
+            .iter()
+            .map(|e| (e.id.as_str(), &e.values))
+            .collect();
 
         let mut table_idents = IdentMap::new();
         let mut tables = HashMap::new();
@@ -121,7 +124,12 @@ impl Catalog {
                         }
                     }
                 } else if let Some(values) = enum_values.get(prop.class.as_str()) {
-                    (ColumnKind::Enum { values: (*values).clone() }, DataType::Utf8)
+                    (
+                        ColumnKind::Enum {
+                            values: (*values).clone(),
+                        },
+                        DataType::Utf8,
+                    )
                 } else if class_by_id
                     .get(prop.class.as_str())
                     .is_some_and(|c| effectively_subdocument(c, &class_by_id))
@@ -212,8 +220,7 @@ impl Catalog {
     /// all name resolution and type checking here; we only translate planning
     /// failures into precise catalog-aware [`SqlError`]s.
     pub fn plan(&self, sql: &str) -> Result<LogicalPlan> {
-        let mut stmts =
-            DFParser::parse_sql(sql).map_err(|e| SqlError::Parse(e.to_string()))?;
+        let mut stmts = DFParser::parse_sql(sql).map_err(|e| SqlError::Parse(e.to_string()))?;
         let stmt = stmts.pop_front().ok_or(SqlError::Empty)?;
         if !stmts.is_empty() {
             return Err(SqlError::unsupported("multiple statements in one query"));
@@ -300,7 +307,11 @@ fn record_omitted(
 /// A class is effectively a subdocument if it, or any ancestor it `@inherits`
 /// from, is declared `@subdocument`.
 fn effectively_subdocument(class: &RawClass, by_id: &HashMap<&str, &RawClass>) -> bool {
-    fn walk(class: &RawClass, by_id: &HashMap<&str, &RawClass>, seen: &mut HashSet<String>) -> bool {
+    fn walk(
+        class: &RawClass,
+        by_id: &HashMap<&str, &RawClass>,
+        seen: &mut HashSet<String>,
+    ) -> bool {
         if class.is_subdocument {
             return true;
         }

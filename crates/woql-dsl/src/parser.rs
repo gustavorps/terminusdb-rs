@@ -9,6 +9,7 @@ use nom::{
     sequence::{delimited, preceded, tuple},
     IResult,
 };
+use terminusdb_schema::{GraphType, XSDAnySimpleType};
 use terminusdb_woql2::{
     collection::Sum,
     compare::{Equals, Greater, IsA, Less, Subsumption, TypeOf},
@@ -17,13 +18,14 @@ use terminusdb_woql2::{
     expression::{ArithmeticExpression, ArithmeticValue, Div, Minus, Plus, Times},
     misc::{Count, Limit, Start},
     order::{GroupBy, Order, OrderBy, OrderTemplate},
-    path::{InversePathPredicate, PathOr, PathPattern, PathPlus, PathPredicate, PathSequence, PathStar},
+    path::{
+        InversePathPredicate, PathOr, PathPattern, PathPlus, PathPredicate, PathSequence, PathStar,
+    },
     query::{And, Eval, Not, Or, Path, Query},
     string::{Concatenate, Lower, Regexp, Substring, Trim, Upper},
     triple::Triple,
     value::{DataValue, NodeValue, Value},
 };
-use terminusdb_schema::{XSDAnySimpleType, GraphType};
 
 use crate::error::{ParseError, ParseResult};
 
@@ -62,10 +64,9 @@ fn parse_identifier(input: ParseInput) -> NomResult<&str> {
 }
 
 fn parse_variable(input: ParseInput) -> NomResult<String> {
-    map(
-        preceded(char('$'), parse_identifier),
-        |s: &str| s.to_string(),
-    )(input)
+    map(preceded(char('$'), parse_identifier), |s: &str| {
+        s.to_string()
+    })(input)
 }
 
 fn parse_string_literal(input: ParseInput) -> NomResult<String> {
@@ -80,10 +81,7 @@ fn parse_number(input: ParseInput) -> NomResult<f64> {
 }
 
 fn parse_boolean(input: ParseInput) -> NomResult<bool> {
-    alt((
-        map(tag("true"), |_| true),
-        map(tag("false"), |_| false),
-    ))(input)
+    alt((map(tag("true"), |_| true), map(tag("false"), |_| false)))(input)
 }
 
 fn parse_value(input: ParseInput) -> NomResult<Value> {
@@ -123,9 +121,15 @@ fn parse_node_value(input: ParseInput) -> NomResult<NodeValue> {
 fn parse_data_value(input: ParseInput) -> NomResult<DataValue> {
     alt((
         map(parse_variable, |var| DataValue::Variable(var)),
-        map(parse_string_literal, |s| DataValue::Data(XSDAnySimpleType::String(s))),
-        map(parse_number, |n| DataValue::Data(XSDAnySimpleType::Float(n))),
-        map(parse_boolean, |b| DataValue::Data(XSDAnySimpleType::Boolean(b))),
+        map(parse_string_literal, |s| {
+            DataValue::Data(XSDAnySimpleType::String(s))
+        }),
+        map(parse_number, |n| {
+            DataValue::Data(XSDAnySimpleType::Float(n))
+        }),
+        map(parse_boolean, |b| {
+            DataValue::Data(XSDAnySimpleType::Boolean(b))
+        }),
     ))(input)
 }
 
@@ -182,14 +186,20 @@ fn parse_order_template_list(input: ParseInput) -> NomResult<Vec<OrderTemplate>>
 fn parse_order_template(input: ParseInput) -> NomResult<OrderTemplate> {
     alt((
         map(
-            preceded(tag("asc"), delimited(ws(char('(')), parse_variable, ws(char(')')))),
+            preceded(
+                tag("asc"),
+                delimited(ws(char('(')), parse_variable, ws(char(')'))),
+            ),
             |var| OrderTemplate {
                 order: Order::Asc,
                 variable: var,
             },
         ),
         map(
-            preceded(tag("desc"), delimited(ws(char('(')), parse_variable, ws(char(')')))),
+            preceded(
+                tag("desc"),
+                delimited(ws(char('(')), parse_variable, ws(char(')'))),
+            ),
             |var| OrderTemplate {
                 order: Order::Desc,
                 variable: var,
@@ -201,11 +211,14 @@ fn parse_order_template(input: ParseInput) -> NomResult<OrderTemplate> {
 fn parse_arithmetic_expr(input: ParseInput) -> NomResult<ArithmeticExpression> {
     alt((
         map(
-            preceded(tag("plus"), delimited(
-                ws(char('(')),
-                separated_list1(ws(char(',')), parse_arithmetic_value),
-                ws(char(')')),
-            )),
+            preceded(
+                tag("plus"),
+                delimited(
+                    ws(char('(')),
+                    separated_list1(ws(char(',')), parse_arithmetic_value),
+                    ws(char(')')),
+                ),
+            ),
             |args| {
                 if args.len() != 2 {
                     panic!("plus requires exactly 2 arguments");
@@ -217,11 +230,14 @@ fn parse_arithmetic_expr(input: ParseInput) -> NomResult<ArithmeticExpression> {
             },
         ),
         map(
-            preceded(tag("minus"), delimited(
-                ws(char('(')),
-                separated_list1(ws(char(',')), parse_arithmetic_value),
-                ws(char(')')),
-            )),
+            preceded(
+                tag("minus"),
+                delimited(
+                    ws(char('(')),
+                    separated_list1(ws(char(',')), parse_arithmetic_value),
+                    ws(char(')')),
+                ),
+            ),
             |args| {
                 if args.len() != 2 {
                     panic!("minus requires exactly 2 arguments");
@@ -233,11 +249,14 @@ fn parse_arithmetic_expr(input: ParseInput) -> NomResult<ArithmeticExpression> {
             },
         ),
         map(
-            preceded(tag("times"), delimited(
-                ws(char('(')),
-                separated_list1(ws(char(',')), parse_arithmetic_value),
-                ws(char(')')),
-            )),
+            preceded(
+                tag("times"),
+                delimited(
+                    ws(char('(')),
+                    separated_list1(ws(char(',')), parse_arithmetic_value),
+                    ws(char(')')),
+                ),
+            ),
             |args| {
                 if args.len() != 2 {
                     panic!("times requires exactly 2 arguments");
@@ -249,11 +268,14 @@ fn parse_arithmetic_expr(input: ParseInput) -> NomResult<ArithmeticExpression> {
             },
         ),
         map(
-            preceded(tag("div"), delimited(
-                ws(char('(')),
-                separated_list1(ws(char(',')), parse_arithmetic_value),
-                ws(char(')')),
-            )),
+            preceded(
+                tag("div"),
+                delimited(
+                    ws(char('(')),
+                    separated_list1(ws(char(',')), parse_arithmetic_value),
+                    ws(char(')')),
+                ),
+            ),
             |args| {
                 if args.len() != 2 {
                     panic!("div requires exactly 2 arguments");
@@ -269,8 +291,12 @@ fn parse_arithmetic_expr(input: ParseInput) -> NomResult<ArithmeticExpression> {
 
 fn parse_arithmetic_value(input: ParseInput) -> NomResult<ArithmeticExpression> {
     alt((
-        map(parse_variable, |var| ArithmeticExpression::Value(ArithmeticValue::Variable(var))),
-        map(parse_number, |n| ArithmeticExpression::Value(ArithmeticValue::Data(XSDAnySimpleType::Float(n)))),
+        map(parse_variable, |var| {
+            ArithmeticExpression::Value(ArithmeticValue::Variable(var))
+        }),
+        map(parse_number, |n| {
+            ArithmeticExpression::Value(ArithmeticValue::Data(XSDAnySimpleType::Float(n)))
+        }),
         parse_arithmetic_expr,
     ))(input)
 }
@@ -278,69 +304,76 @@ fn parse_arithmetic_value(input: ParseInput) -> NomResult<ArithmeticExpression> 
 fn parse_path_pattern(input: ParseInput) -> NomResult<PathPattern> {
     alt((
         map(
-            preceded(tag("pred"), delimited(
-                ws(char('(')),
-                parse_string_literal,
-                ws(char(')')),
-            )),
-            |pred| PathPattern::Predicate(PathPredicate { predicate: Some(pred) }),
+            preceded(
+                tag("pred"),
+                delimited(ws(char('(')), parse_string_literal, ws(char(')'))),
+            ),
+            |pred| {
+                PathPattern::Predicate(PathPredicate {
+                    predicate: Some(pred),
+                })
+            },
         ),
         map(
-            preceded(tag("inv"), delimited(
-                ws(char('(')),
-                parse_string_literal,
-                ws(char(')')),
-            )),
-            |pred| PathPattern::InversePredicate(InversePathPredicate { predicate: Some(pred) }),
+            preceded(
+                tag("inv"),
+                delimited(ws(char('(')), parse_string_literal, ws(char(')'))),
+            ),
+            |pred| {
+                PathPattern::InversePredicate(InversePathPredicate {
+                    predicate: Some(pred),
+                })
+            },
         ),
         map(
-            preceded(tag("star"), delimited(
-                ws(char('(')),
-                parse_path_pattern,
-                ws(char(')')),
-            )),
-            |pattern| PathPattern::Star(PathStar {
-                star: Box::new(pattern),
-            }),
+            preceded(
+                tag("star"),
+                delimited(ws(char('(')), parse_path_pattern, ws(char(')'))),
+            ),
+            |pattern| {
+                PathPattern::Star(PathStar {
+                    star: Box::new(pattern),
+                })
+            },
         ),
         map(
-            preceded(tag("plus"), delimited(
-                ws(char('(')),
-                parse_path_pattern,
-                ws(char(')')),
-            )),
-            |pattern| PathPattern::Plus(PathPlus {
-                plus: Box::new(pattern),
-            }),
+            preceded(
+                tag("plus"),
+                delimited(ws(char('(')), parse_path_pattern, ws(char(')'))),
+            ),
+            |pattern| {
+                PathPattern::Plus(PathPlus {
+                    plus: Box::new(pattern),
+                })
+            },
         ),
         map(
-            preceded(tag("seq"), delimited(
-                ws(char('(')),
-                separated_list1(ws(char(',')), parse_path_pattern),
-                ws(char(')')),
-            )),
-            |patterns| PathPattern::Sequence(PathSequence {
-                sequence: patterns,
-            }),
+            preceded(
+                tag("seq"),
+                delimited(
+                    ws(char('(')),
+                    separated_list1(ws(char(',')), parse_path_pattern),
+                    ws(char(')')),
+                ),
+            ),
+            |patterns| PathPattern::Sequence(PathSequence { sequence: patterns }),
         ),
         map(
-            preceded(tag("or"), delimited(
-                ws(char('(')),
-                separated_list1(ws(char(',')), parse_path_pattern),
-                ws(char(')')),
-            )),
-            |patterns| PathPattern::Or(PathOr {
-                or: patterns,
-            }),
+            preceded(
+                tag("or"),
+                delimited(
+                    ws(char('(')),
+                    separated_list1(ws(char(',')), parse_path_pattern),
+                    ws(char(')')),
+                ),
+            ),
+            |patterns| PathPattern::Or(PathOr { or: patterns }),
         ),
     ))(input)
 }
 
 fn parse_query(input: ParseInput) -> NomResult<Query> {
-    alt((
-        parse_vars_statement,
-        parse_query_function,
-    ))(input)
+    alt((parse_vars_statement, parse_query_function))(input)
 }
 
 fn parse_vars_statement(input: ParseInput) -> NomResult<Query> {
@@ -413,39 +446,43 @@ fn parse_triple_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseErro
     let subject = match &args[0] {
         ParsedArg::Value(Value::Variable(v)) => NodeValue::Variable(v.clone()),
         ParsedArg::Value(Value::Node(n)) => NodeValue::Node(n.clone()),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let predicate = match &args[1] {
         ParsedArg::Value(Value::Variable(v)) => NodeValue::Variable(v.clone()),
         ParsedArg::Value(Value::Node(n)) => NodeValue::Node(n.clone()),
         ParsedArg::Value(Value::Data(XSDAnySimpleType::String(s))) => NodeValue::Node(s.clone()),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let object = match &args[2] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let graph = if args.len() == 4 {
         match &args[3] {
-            ParsedArg::Value(Value::Data(XSDAnySimpleType::String(s))) => {
-                match s.as_str() {
-                    "instance" => Some(GraphType::Instance),
-                    "schema" => Some(GraphType::Schema),
-                    _ => Some(GraphType::Instance),
-                }
-            }
+            ParsedArg::Value(Value::Data(XSDAnySimpleType::String(s))) => match s.as_str() {
+                "instance" => Some(GraphType::Instance),
+                "schema" => Some(GraphType::Schema),
+                _ => Some(GraphType::Instance),
+            },
             _ => Some(GraphType::Instance),
         }
     } else {
@@ -465,10 +502,12 @@ fn parse_and_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&
     for arg in args {
         match arg {
             ParsedArg::Query(q) => queries.push(q),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-                "",
-                nom::error::ErrorKind::Tag,
-            ))),
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
         }
     }
     Ok(Query::And(And { and: queries }))
@@ -479,10 +518,12 @@ fn parse_or_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'
     for arg in args {
         match arg {
             ParsedArg::Query(q) => queries.push(q),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-                "",
-                nom::error::ErrorKind::Tag,
-            ))),
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
         }
     }
     Ok(Query::Or(Or { or: queries }))
@@ -497,7 +538,9 @@ fn parse_not_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&
     }
 
     match &args[0] {
-        ParsedArg::Query(q) => Ok(Query::Not(Not { query: Box::new(q.clone()) })),
+        ParsedArg::Query(q) => Ok(Query::Not(Not {
+            query: Box::new(q.clone()),
+        })),
         _ => Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
             nom::error::ErrorKind::Tag,
@@ -519,26 +562,32 @@ fn parse_select_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseErro
             for v in values {
                 match v {
                     Value::Variable(var) => vars.push(var.clone()),
-                    _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-                        "",
-                        nom::error::ErrorKind::Tag,
-                    ))),
+                    _ => {
+                        return Err(nom::Err::Error(VerboseError::from_error_kind(
+                            "",
+                            nom::error::ErrorKind::Tag,
+                        )))
+                    }
                 }
             }
             vars
         }
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let query = match &args[1] {
         ParsedArg::Query(q) => q.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     Ok(Query::Select(Select {
@@ -547,7 +596,9 @@ fn parse_select_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseErro
     }))
 }
 
-fn parse_distinct_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
+fn parse_distinct_args(
+    args: Vec<ParsedArg>,
+) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
     if args.len() != 2 {
         return Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
@@ -561,26 +612,32 @@ fn parse_distinct_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseEr
             for v in values {
                 match v {
                     Value::Variable(var) => vars.push(var.clone()),
-                    _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-                        "",
-                        nom::error::ErrorKind::Tag,
-                    ))),
+                    _ => {
+                        return Err(nom::Err::Error(VerboseError::from_error_kind(
+                            "",
+                            nom::error::ErrorKind::Tag,
+                        )))
+                    }
                 }
             }
             vars
         }
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let query = match &args[1] {
         ParsedArg::Query(q) => q.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     Ok(Query::Distinct(Distinct {
@@ -599,18 +656,22 @@ fn parse_limit_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError
 
     let limit = match &args[0] {
         ParsedArg::Value(Value::Data(XSDAnySimpleType::Float(n))) => *n as i64,
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let query = match &args[1] {
         ParsedArg::Query(q) => q.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     Ok(Query::Limit(Limit {
@@ -629,18 +690,22 @@ fn parse_start_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError
 
     let start = match &args[0] {
         ParsedArg::Value(Value::Data(XSDAnySimpleType::Float(n))) => *n as i64,
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let query = match &args[1] {
         ParsedArg::Query(q) => q.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     Ok(Query::Start(Start {
@@ -649,7 +714,9 @@ fn parse_start_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError
     }))
 }
 
-fn parse_order_by_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
+fn parse_order_by_args(
+    args: Vec<ParsedArg>,
+) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
     if args.len() != 2 {
         return Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
@@ -659,18 +726,22 @@ fn parse_order_by_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseEr
 
     let ordering = match &args[0] {
         ParsedArg::OrderTemplate(templates) => templates.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let query = match &args[1] {
         ParsedArg::Query(q) => q.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     Ok(Query::OrderBy(OrderBy {
@@ -679,7 +750,9 @@ fn parse_order_by_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseEr
     }))
 }
 
-fn parse_group_by_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
+fn parse_group_by_args(
+    args: Vec<ParsedArg>,
+) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
     if args.len() != 4 {
         return Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
@@ -689,10 +762,12 @@ fn parse_group_by_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseEr
 
     let template = match &args[0] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let group_by = match &args[1] {
@@ -701,34 +776,42 @@ fn parse_group_by_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseEr
             for v in values {
                 match v {
                     Value::Variable(var) => vars.push(var.clone()),
-                    _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-                        "",
-                        nom::error::ErrorKind::Tag,
-                    ))),
+                    _ => {
+                        return Err(nom::Err::Error(VerboseError::from_error_kind(
+                            "",
+                            nom::error::ErrorKind::Tag,
+                        )))
+                    }
                 }
             }
             vars
         }
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let grouped_value = match &args[2] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let query = match &args[3] {
         ParsedArg::Query(q) => q.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     Ok(Query::GroupBy(GroupBy {
@@ -751,30 +834,38 @@ fn parse_greater_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseErr
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let right = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::Greater(Greater { left, right }))
@@ -792,30 +883,38 @@ fn parse_less_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let right = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::Less(Less { left, right }))
@@ -831,18 +930,22 @@ fn parse_equals_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseErro
 
     let left = match &args[0] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let right = match &args[1] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     Ok(Query::Equals(Equals { left, right }))
@@ -858,25 +961,31 @@ fn parse_eval_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<
 
     let expression = match &args[0] {
         ParsedArg::ArithmeticExpr(expr) => expr.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let result_value = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => ArithmeticValue::Variable(var.clone()),
             Value::Data(d) => ArithmeticValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::Eval(Eval {
@@ -895,26 +1004,32 @@ fn parse_path_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<
 
     let subject = match &args[0] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let pattern = match &args[1] {
         ParsedArg::PathPattern(p) => p.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let object = match &args[2] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let path = if args.len() == 4 {
@@ -934,7 +1049,9 @@ fn parse_path_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<
     }))
 }
 
-fn parse_read_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
+fn parse_read_document_args(
+    args: Vec<ParsedArg>,
+) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
     if args.len() != 2 {
         return Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
@@ -946,23 +1063,29 @@ fn parse_read_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<Verb
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => NodeValue::Variable(var.clone()),
             Value::Node(n) => NodeValue::Node(n.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let document = match &args[1] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     Ok(Query::ReadDocument(ReadDocument {
@@ -971,7 +1094,9 @@ fn parse_read_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<Verb
     }))
 }
 
-fn parse_insert_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
+fn parse_insert_document_args(
+    args: Vec<ParsedArg>,
+) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
     if args.len() < 1 || args.len() > 2 {
         return Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
@@ -981,10 +1106,12 @@ fn parse_insert_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<Ve
 
     let document = match &args[0] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let identifier = if args.len() == 2 {
@@ -1006,7 +1133,9 @@ fn parse_insert_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<Ve
     }))
 }
 
-fn parse_update_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
+fn parse_update_document_args(
+    args: Vec<ParsedArg>,
+) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
     if args.len() < 1 || args.len() > 2 {
         return Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
@@ -1016,10 +1145,12 @@ fn parse_update_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<Ve
 
     let document = match &args[0] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let identifier = if args.len() == 2 {
@@ -1035,10 +1166,15 @@ fn parse_update_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<Ve
         None
     };
 
-    Ok(Query::UpdateDocument(UpdateDocument { document, identifier }))
+    Ok(Query::UpdateDocument(UpdateDocument {
+        document,
+        identifier,
+    }))
 }
 
-fn parse_delete_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
+fn parse_delete_document_args(
+    args: Vec<ParsedArg>,
+) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
     if args.len() != 1 {
         return Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
@@ -1050,15 +1186,19 @@ fn parse_delete_document_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<Ve
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => NodeValue::Variable(var.clone()),
             Value::Node(n) => NodeValue::Node(n.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::DeleteDocument(DeleteDocument { identifier }))
@@ -1074,25 +1214,31 @@ fn parse_count_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError
 
     let query = match &args[0] {
         ParsedArg::Query(q) => q.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let count = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::Count(Count {
@@ -1119,36 +1265,41 @@ fn parse_sum_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&
                     nom::error::ErrorKind::Tag,
                 )));
             }
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let result = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
-    Ok(Query::Sum(Sum {
-        list,
-        result,
-    }))
+    Ok(Query::Sum(Sum { list, result }))
 }
 
 fn parse_concat_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
@@ -1169,10 +1320,12 @@ fn parse_concat_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseErro
                     nom::error::ErrorKind::Tag,
                 )));
             }
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-                "",
-                nom::error::ErrorKind::Tag,
-            ))),
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
         },
         ParsedArg::ValueList(_) => {
             // The DSL doesn't directly support passing lists as DataValue
@@ -1182,31 +1335,42 @@ fn parse_concat_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseErro
                 nom::error::ErrorKind::Tag,
             )));
         }
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let result_string = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
-    Ok(Query::Concatenate(Concatenate { list: list.into(), result_string }))
+    Ok(Query::Concatenate(Concatenate {
+        list: list.into(),
+        result_string,
+    }))
 }
 
-fn parse_substring_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
+fn parse_substring_args(
+    args: Vec<ParsedArg>,
+) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
     if args.len() != 5 {
         return Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
@@ -1218,75 +1382,95 @@ fn parse_substring_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseE
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let before = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let length = match &args[2] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let after = match &args[3] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let substring = match &args[4] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::Substring(Substring {
@@ -1310,30 +1494,38 @@ fn parse_trim_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let trimmed = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::Trim(Trim { untrimmed, trimmed }))
@@ -1351,30 +1543,38 @@ fn parse_upper_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let upper = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::Upper(Upper { mixed, upper }))
@@ -1392,30 +1592,38 @@ fn parse_lower_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let lower = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::Lower(Lower { mixed, lower }))
@@ -1433,30 +1641,38 @@ fn parse_regexp_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseErro
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let pattern = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => DataValue::Variable(var.clone()),
             Value::Data(d) => DataValue::Data(d.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let result = match &args[2] {
@@ -1486,15 +1702,19 @@ fn parse_isa_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => NodeValue::Variable(var.clone()),
             Value::Node(n) => NodeValue::Node(n.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let r#type = match &args[1] {
@@ -1502,18 +1722,25 @@ fn parse_isa_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&
             Value::Variable(var) => NodeValue::Variable(var.clone()),
             Value::Node(n) => NodeValue::Node(n.clone()),
             Value::Data(XSDAnySimpleType::String(s)) => NodeValue::Node(s.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
-    Ok(Query::IsA(IsA { element, type_of: r#type }))
+    Ok(Query::IsA(IsA {
+        element,
+        type_of: r#type,
+    }))
 }
 
 fn parse_type_of_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
@@ -1526,31 +1753,39 @@ fn parse_type_of_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseErr
 
     let value = match &args[0] {
         ParsedArg::Value(v) => v.clone(),
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
+                "",
+                nom::error::ErrorKind::Tag,
+            )))
+        }
     };
 
     let type_uri = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => NodeValue::Variable(var.clone()),
             Value::Node(n) => NodeValue::Node(n.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::TypeOf(TypeOf { value, type_uri }))
 }
 
-fn parse_subsumption_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
+fn parse_subsumption_args(
+    args: Vec<ParsedArg>,
+) -> Result<Query, nom::Err<VerboseError<&'static str>>> {
     if args.len() != 2 {
         return Err(nom::Err::Error(VerboseError::from_error_kind(
             "",
@@ -1562,30 +1797,38 @@ fn parse_subsumption_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<Verbos
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => NodeValue::Variable(var.clone()),
             Value::Node(n) => NodeValue::Node(n.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     let child = match &args[1] {
         ParsedArg::Value(v) => match v {
             Value::Variable(var) => NodeValue::Variable(var.clone()),
             Value::Node(n) => NodeValue::Node(n.clone()),
-            _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
+            _ => {
+                return Err(nom::Err::Error(VerboseError::from_error_kind(
+                    "",
+                    nom::error::ErrorKind::Tag,
+                )))
+            }
+        },
+        _ => {
+            return Err(nom::Err::Error(VerboseError::from_error_kind(
                 "",
                 nom::error::ErrorKind::Tag,
-            ))),
-        },
-        _ => return Err(nom::Err::Error(VerboseError::from_error_kind(
-            "",
-            nom::error::ErrorKind::Tag,
-        ))),
+            )))
+        }
     };
 
     Ok(Query::Subsumption(Subsumption { parent, child }))
@@ -1601,7 +1844,7 @@ fn parse_opt_args(args: Vec<ParsedArg>) -> Result<Query, nom::Err<VerboseError<&
 
     match &args[0] {
         ParsedArg::Query(q) => Ok(Query::WoqlOptional(WoqlOptional {
-            query: Box::new(q.clone())
+            query: Box::new(q.clone()),
         })),
         _ => Err(nom::Err::Error(VerboseError::from_error_kind(
             "",

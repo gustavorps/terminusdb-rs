@@ -263,7 +263,8 @@ impl std::error::Error for TryFromIntegerError {}
 impl TryFrom<Integer> for usize {
     type Error = TryFromIntegerError;
     fn try_from(val: Integer) -> Result<Self, Self::Error> {
-        val.0.to_biguint()
+        val.0
+            .to_biguint()
             .and_then(|u| usize::try_from(&u).ok())
             .ok_or(TryFromIntegerError(()))
     }
@@ -300,7 +301,8 @@ impl TryFrom<Integer> for i32 {
 impl TryFrom<&Integer> for usize {
     type Error = TryFromIntegerError;
     fn try_from(val: &Integer) -> Result<Self, Self::Error> {
-        val.0.to_biguint()
+        val.0
+            .to_biguint()
             .and_then(|u| usize::try_from(&u).ok())
             .ok_or(TryFromIntegerError(()))
     }

@@ -76,7 +76,10 @@ mod tests {
 
     #[test]
     fn bare_string_is_node() {
-        assert_eq!(classify_value(&json!("Person/alice")), WireValue::Node("Person/alice".into()));
+        assert_eq!(
+            classify_value(&json!("Person/alice")),
+            WireValue::Node("Person/alice".into())
+        );
     }
 
     #[test]
@@ -84,20 +87,29 @@ mod tests {
         let v = json!({"@type": "xsd:integer", "@value": 42});
         assert_eq!(
             classify_value(&v),
-            WireValue::Literal { datatype: Some("xsd:integer".into()), value: json!(42) }
+            WireValue::Literal {
+                datatype: Some("xsd:integer".into()),
+                value: json!(42)
+            }
         );
     }
 
     #[test]
     fn id_object_is_node() {
-        assert_eq!(classify_value(&json!({"@id": "Person/bob"})), WireValue::Node("Person/bob".into()));
+        assert_eq!(
+            classify_value(&json!({"@id": "Person/bob"})),
+            WireValue::Node("Person/bob".into())
+        );
     }
 
     #[test]
     fn value_without_type() {
         assert_eq!(
             classify_value(&json!({"@value": "hi"})),
-            WireValue::Literal { datatype: None, value: json!("hi") }
+            WireValue::Literal {
+                datatype: None,
+                value: json!("hi")
+            }
         );
     }
 
@@ -105,7 +117,13 @@ mod tests {
     fn scalars_and_unknown() {
         assert_eq!(classify_value(&json!(true)), WireValue::Bool(true));
         assert_eq!(classify_value(&Value::Null), WireValue::Null);
-        assert!(matches!(classify_value(&json!({"foo": 1})), WireValue::Unknown(_)));
-        assert!(matches!(classify_value(&json!([1, 2])), WireValue::Unknown(_)));
+        assert!(matches!(
+            classify_value(&json!({"foo": 1})),
+            WireValue::Unknown(_)
+        ));
+        assert!(matches!(
+            classify_value(&json!([1, 2])),
+            WireValue::Unknown(_)
+        ));
     }
 }

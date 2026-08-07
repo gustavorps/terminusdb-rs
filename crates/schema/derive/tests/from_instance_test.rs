@@ -1,8 +1,8 @@
 use anyhow::*;
 use std::collections::BTreeMap;
 use terminusdb_schema::{
-    FromInstanceProperty, FromTDBInstance, Instance, InstanceProperty, Key,
-    PrimitiveValue, Schema, ToTDBInstance, ToTDBInstances,
+    FromInstanceProperty, FromTDBInstance, Instance, InstanceProperty, Key, PrimitiveValue, Schema,
+    ToTDBInstance, ToTDBInstances,
 };
 use terminusdb_schema_derive::{FromTDBInstance, TerminusDBModel};
 

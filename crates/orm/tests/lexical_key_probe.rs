@@ -38,7 +38,9 @@ async fn probe_lexical_key_generation(client: _, spec: _) -> anyhow::Result<()> 
         .await?;
 
     // 1. Lexical over a SCALAR field (with a space, to see how values are encoded).
-    let scalar = ScalarKeyed { name: "hello world".into() };
+    let scalar = ScalarKeyed {
+        name: "hello world".into(),
+    };
     let scalar_id = client
         .insert_instance(&scalar, DocumentInsertArgs::from(spec.clone()))
         .await?
@@ -47,7 +49,9 @@ async fn probe_lexical_key_generation(client: _, spec: _) -> anyhow::Result<()> 
     eprintln!("SCALAR_KEY_ID = {scalar_id}");
 
     // 2. Lexical over a LINK field (value is the parent's IRI).
-    let link = LinkKeyed { parent: TdbLazy::new_id(&scalar_id)? };
+    let link = LinkKeyed {
+        parent: TdbLazy::new_id(&scalar_id)?,
+    };
     let link_id = client
         .insert_instance(&link, DocumentInsertArgs::from(spec.clone()))
         .await?
@@ -68,9 +72,18 @@ async fn probe_lexical_key_generation(client: _, spec: _) -> anyhow::Result<()> 
     // Phase-2 uses.
     let mut deser = DefaultTDBDeserializer;
     let scalar_back = client
-        .get_instances::<ScalarKeyed>(vec![scalar_id.clone()], &spec, GetOpts::default(), &mut deser)
+        .get_instances::<ScalarKeyed>(
+            vec![scalar_id.clone()],
+            &spec,
+            GetOpts::default(),
+            &mut deser,
+        )
         .await;
-    eprintln!("FETCH_SCALAR ok={} n={:?}", scalar_back.is_ok(), scalar_back.as_ref().map(|v| v.len()));
+    eprintln!(
+        "FETCH_SCALAR ok={} n={:?}",
+        scalar_back.is_ok(),
+        scalar_back.as_ref().map(|v| v.len())
+    );
 
     let mut deser = DefaultTDBDeserializer;
     let link_back = client
@@ -83,8 +96,16 @@ async fn probe_lexical_key_generation(client: _, spec: _) -> anyhow::Result<()> 
         link_back.as_ref().err().map(|e| e.to_string())
     );
 
-    assert_eq!(scalar_back?.len(), 1, "scalar-keyed doc must be fetchable by its id");
-    assert_eq!(link_back?.len(), 1, "link-keyed doc must be fetchable by its id");
+    assert_eq!(
+        scalar_back?.len(),
+        1,
+        "scalar-keyed doc must be fetchable by its id"
+    );
+    assert_eq!(
+        link_back?.len(),
+        1,
+        "link-keyed doc must be fetchable by its id"
+    );
 
     // Also the SINGLE-doc path (get_instance -> get_document), used by db.get::<T>.
     let mut deser = DefaultTDBDeserializer;

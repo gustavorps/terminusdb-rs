@@ -4,14 +4,14 @@ mod args;
 #[cfg(feature = "generic-derive")]
 mod bounds;
 mod enum_simple;
-mod filter;
-mod from_tuple;
-mod ordering;
 mod enum_union;
+mod filter;
 mod from_instance;
+mod from_tuple;
 mod generics;
 mod instance;
 mod json_deserialize;
+mod ordering;
 mod prelude;
 mod schema;
 mod serde_impl;

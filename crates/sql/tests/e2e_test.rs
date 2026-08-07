@@ -74,14 +74,30 @@ mod tests {
         server
             .with_db_schema::<(Person, Company), _, _, _>("sql_e2e", |client, spec| async move {
                 let args = DocumentInsertArgs::from(spec.clone());
-                client.insert_instance(&company("acme", "Acme")?, args.clone()).await?;
-                client.insert_instance(&company("globex", "Globex")?, args.clone()).await?;
-                client.insert_instance(&person("jane", "Jane", 30, Some("Janey"), "acme")?, args.clone()).await?;
-                client.insert_instance(&person("john", "John", 25, None, "acme")?, args.clone()).await?;
-                client.insert_instance(&person("mary", "Mary", 40, None, "globex")?, args.clone()).await?;
-                client.insert_instance(&person("zoe", "Zoe", 35, None, "ghost")?, args.clone()).await?;
+                client
+                    .insert_instance(&company("acme", "Acme")?, args.clone())
+                    .await?;
+                client
+                    .insert_instance(&company("globex", "Globex")?, args.clone())
+                    .await?;
+                client
+                    .insert_instance(
+                        &person("jane", "Jane", 30, Some("Janey"), "acme")?,
+                        args.clone(),
+                    )
+                    .await?;
+                client
+                    .insert_instance(&person("john", "John", 25, None, "acme")?, args.clone())
+                    .await?;
+                client
+                    .insert_instance(&person("mary", "Mary", 40, None, "globex")?, args.clone())
+                    .await?;
+                client
+                    .insert_instance(&person("zoe", "Zoe", 35, None, "ghost")?, args.clone())
+                    .await?;
 
-                let session = Session::open(client.clone(), &spec.db, spec.branch.as_deref()).await?;
+                let session =
+                    Session::open(client.clone(), &spec.db, spec.branch.as_deref()).await?;
                 f(session, spec).await
             })
             .await
@@ -102,7 +118,9 @@ mod tests {
             .iter()
             .map(|r| match &r[idx] {
                 SqlValue::Null => None,
-                SqlValue::Str(s) | SqlValue::Node(s) | SqlValue::Decimal(s)
+                SqlValue::Str(s)
+                | SqlValue::Node(s)
+                | SqlValue::Decimal(s)
                 | SqlValue::Temporal(s) => Some(s.clone()),
                 SqlValue::Int(i) => Some(i.to_string()),
                 SqlValue::Float(f) => Some(f.to_string()),
@@ -130,7 +148,10 @@ mod tests {
             let person = cat.table("person").unwrap();
             let mut cols: Vec<_> = person.columns.iter().map(|c| c.sql_name.clone()).collect();
             cols.sort();
-            assert_eq!(cols, vec!["age", "employer", "id", "iri", "name", "nickname"]);
+            assert_eq!(
+                cols,
+                vec!["age", "employer", "id", "iri", "name", "nickname"]
+            );
             assert!(!session.commit().is_empty());
             Ok(())
         })
@@ -140,7 +161,9 @@ mod tests {
     #[tokio::test]
     async fn projection_and_filter_gt() -> anyhow::Result<()> {
         with_session(|session, _spec| async move {
-            let r = session.run("SELECT name FROM person WHERE age > 26").await?;
+            let r = session
+                .run("SELECT name FROM person WHERE age > 26")
+                .await?;
             assert_eq!(sorted(col(&r, "name")), vec!["Jane", "Mary", "Zoe"]);
             Ok(())
         })
@@ -150,7 +173,9 @@ mod tests {
     #[tokio::test]
     async fn filter_equals_and_int_projection() -> anyhow::Result<()> {
         with_session(|session, _spec| async move {
-            let r = session.run("SELECT age FROM person WHERE name = 'Jane'").await?;
+            let r = session
+                .run("SELECT age FROM person WHERE name = 'Jane'")
+                .await?;
             assert_eq!(col(&r, "age"), vec!["30"]);
             Ok(())
         })
@@ -160,7 +185,9 @@ mod tests {
     #[tokio::test]
     async fn filter_not_equals() -> anyhow::Result<()> {
         with_session(|session, _spec| async move {
-            let r = session.run("SELECT name FROM person WHERE age <> 30").await?;
+            let r = session
+                .run("SELECT name FROM person WHERE age <> 30")
+                .await?;
             assert_eq!(sorted(col(&r, "name")), vec!["John", "Mary", "Zoe"]);
             Ok(())
         })
@@ -194,7 +221,9 @@ mod tests {
     #[tokio::test]
     async fn order_by_asc_and_desc_limit() -> anyhow::Result<()> {
         with_session(|session, _spec| async move {
-            let r = session.run("SELECT name FROM person ORDER BY age ASC").await?;
+            let r = session
+                .run("SELECT name FROM person ORDER BY age ASC")
+                .await?;
             assert_eq!(col(&r, "name"), vec!["John", "Jane", "Zoe", "Mary"]);
             let r = session
                 .run("SELECT name FROM person ORDER BY age DESC LIMIT 2")
@@ -418,7 +447,9 @@ mod tests {
             .map(|row| {
                 row.iter()
                     .map(|v| match v {
-                        SqlValue::Str(s) | SqlValue::Node(s) | SqlValue::Decimal(s)
+                        SqlValue::Str(s)
+                        | SqlValue::Node(s)
+                        | SqlValue::Decimal(s)
                         | SqlValue::Temporal(s) => s.clone(),
                         SqlValue::Int(i) => i.to_string(),
                         SqlValue::Float(f) => f.to_string(),
@@ -448,7 +479,10 @@ mod tests {
                 ("SELECT name, age FROM person", false),
                 ("SELECT name FROM person ORDER BY age", true),
                 ("SELECT name FROM person ORDER BY age DESC LIMIT 2", true),
-                ("SELECT name FROM person ORDER BY age ASC LIMIT 2 OFFSET 1", true),
+                (
+                    "SELECT name FROM person ORDER BY age ASC LIMIT 2 OFFSET 1",
+                    true,
+                ),
                 (
                     "SELECT p.name, c.name FROM person p JOIN company c ON p.employer = c.id",
                     false,

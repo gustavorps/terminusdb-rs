@@ -167,7 +167,10 @@ mod tests {
     #[test]
     fn contract_passthrough_for_instance_iri() {
         let base = SCHEMA_IRI_DEFAULT;
-        assert_eq!(contract_iri("terminusdb:///data/Person/x", base), "terminusdb:///data/Person/x");
+        assert_eq!(
+            contract_iri("terminusdb:///data/Person/x", base),
+            "terminusdb:///data/Person/x"
+        );
     }
 
     #[test]

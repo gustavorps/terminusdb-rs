@@ -5,7 +5,8 @@
 
 use crate::json::InstancePropertyFromJson;
 use crate::{
-    FromInstanceProperty, InstanceProperty, Primitive, PrimitiveValue, Schema, ToInstanceProperty, ToSchemaClass, JSON,
+    FromInstanceProperty, InstanceProperty, Primitive, PrimitiveValue, Schema, ToInstanceProperty,
+    ToSchemaClass, JSON,
 };
 use anyhow::anyhow;
 use serde::de::DeserializeOwned;
@@ -86,13 +87,13 @@ impl<T: Serialize + DeserializeOwned> FromInstanceProperty for HashMap<Uuid, T> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     use crate::ToSchemaProperty;
-    
 
     #[test]
     fn test_hashmap_uuid_string_schema_property() {
-        let property = <HashMap<Uuid, String> as ToSchemaProperty<()>>::to_schema_property("uuid_map");
+        let property =
+            <HashMap<Uuid, String> as ToSchemaProperty<()>>::to_schema_property("uuid_map");
         assert_eq!(property.name, "uuid_map");
         assert_eq!(property.class, JSON);
     }

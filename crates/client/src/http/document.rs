@@ -273,12 +273,7 @@ impl super::client::TerminusDBHttpClient {
 
         let start = Instant::now();
 
-        let res = self
-            .http
-            .get(uri)
-            .apply_auth(self)
-            .send()
-            .await?;
+        let res = self.http.get(uri).apply_auth(self).send().await?;
 
         debug!("retrieved TDB document with status code: {}", res.status());
 
@@ -1003,12 +998,7 @@ impl super::client::TerminusDBHttpClient {
 
         debug!("Fetching document history from: {}", &uri);
 
-        let res = self
-            .http
-            .get(uri)
-            .apply_auth(self)
-            .send()
-            .await?;
+        let res = self.http.get(uri).apply_auth(self).send().await?;
 
         // The /history endpoint returns a direct array, not wrapped in ApiResponse
         let history = res
@@ -1199,12 +1189,7 @@ impl super::client::TerminusDBHttpClient {
             .query("as_list", "true")
             .build();
 
-        let res = self
-            .http
-            .get(uri)
-            .apply_auth(self)
-            .send()
-            .await?;
+        let res = self.http.get(uri).apply_auth(self).send().await?;
 
         let docs = self.parse_response::<Vec<serde_json::Value>>(res).await?;
         Ok(docs)
@@ -1432,12 +1417,7 @@ impl super::client::TerminusDBHttpClient {
             debug!("⚠️  WARNING: Nuclear deletion requested - this will remove ALL data from the graph!");
         }
 
-        let res = self
-            .http
-            .delete(uri)
-            .apply_auth(self)
-            .send()
-            .await?;
+        let res = self.http.delete(uri).apply_auth(self).send().await?;
 
         // todo: the OpenAPI spec mentions a proper JSON response is missing
         if let Ok(err) = self.parse_response::<ErrorResponse>(res).await {

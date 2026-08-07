@@ -2,8 +2,7 @@ use crate::json::{InstancePropertyFromJson, NestedRef};
 use crate::{
     EntityIDFor, FromInstanceProperty, FromTDBInstance, Instance, InstanceFromJson,
     InstanceProperty, Key, PrimitiveValue, Property, RelationValue, Schema, TerminusDBModel,
-    ToInstanceProperty, ToSchemaClass, ToTDBInstance, ToTDBInstances,
-    ToTDBSchema, URI,
+    ToInstanceProperty, ToSchemaClass, ToTDBInstance, ToTDBInstances, ToTDBSchema, URI,
 };
 use anyhow::{anyhow, bail};
 use serde::de::DeserializeOwned;

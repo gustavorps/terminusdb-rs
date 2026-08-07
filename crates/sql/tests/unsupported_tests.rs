@@ -63,7 +63,11 @@ fn aggregates_are_rejected() {
 /// UNION / set operations are rejected.
 #[test]
 fn set_operations_are_rejected() {
-    assert!(compile_sql("SELECT name FROM person UNION SELECT name FROM company", &cat()).is_err());
+    assert!(compile_sql(
+        "SELECT name FROM person UNION SELECT name FROM company",
+        &cat()
+    )
+    .is_err());
 }
 
 /// Multiple statements in one string are rejected.

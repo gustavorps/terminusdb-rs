@@ -48,24 +48,26 @@ struct Person {
 async fn main() -> anyhow::Result<()> {
     let server = TerminusDBServer::test_instance().await?;
     server
-        .with_db_schema::<(Person, Company), _, _, _>("sparql_showcase", |client, spec| async move {
-            let args = DocumentInsertArgs::from(spec.clone());
-            for c in Company::from_tuples([("acme", "Acme Corp"), ("globex", "Globex")]) {
-                client.insert_instance(&c, args.clone()).await?;
-            }
-            for p in Person::from_tuples([
-                ("jane", "Jane", 30, Some("Janey"), "acme"),
-                ("john", "John", 25, None::<&str>, "acme"),
-                ("mary", "Mary", 40, None::<&str>, "globex"),
-                ("zoe", "Zoe", 35, Some("Z"), "globex"),
-            ]) {
-                client.insert_instance(&p, args.clone()).await?;
-            }
+        .with_db_schema::<(Person, Company), _, _, _>(
+            "sparql_showcase",
+            |client, spec| async move {
+                let args = DocumentInsertArgs::from(spec.clone());
+                for c in Company::from_tuples([("acme", "Acme Corp"), ("globex", "Globex")]) {
+                    client.insert_instance(&c, args.clone()).await?;
+                }
+                for p in Person::from_tuples([
+                    ("jane", "Jane", 30, Some("Janey"), "acme"),
+                    ("john", "John", 25, None::<&str>, "acme"),
+                    ("mary", "Mary", 40, None::<&str>, "globex"),
+                    ("zoe", "Zoe", 35, Some("Z"), "globex"),
+                ]) {
+                    client.insert_instance(&p, args.clone()).await?;
+                }
 
-            banner("SPARQL → WOQL, live against TerminusDB");
-            println!("  database `{}`\n", spec.db);
+                banner("SPARQL → WOQL, live against TerminusDB");
+                println!("  database `{}`\n", spec.db);
 
-            let steps: &[(&str, &str)] = &[
+                let steps: &[(&str, &str)] = &[
                 (
                     "Basic graph pattern",
                     "SELECT ?name WHERE { ?p a s:Person . ?p s:name ?name }",
@@ -101,21 +103,22 @@ async fn main() -> anyhow::Result<()> {
                 ),
             ];
 
-            for (i, (desc, body)) in steps.iter().enumerate() {
-                run_step(&client, &spec, i + 1, desc, body).await?;
-            }
+                for (i, (desc, body)) in steps.iter().enumerate() {
+                    run_step(&client, &spec, i + 1, desc, body).await?;
+                }
 
-            banner("Unsupported constructs fail loudly");
-            let bad = "PREFIX s: <http://terminusdb.com/schema#> \
+                banner("Unsupported constructs fail loudly");
+                let bad = "PREFIX s: <http://terminusdb.com/schema#> \
                        SELECT (COUNT(?p) AS ?c) WHERE { ?p a s:Person }";
-            println!("  SPARQL\n    SELECT (COUNT(?p) AS ?c) ...\n");
-            match terminusdb_sparql::compile(bad) {
-                Ok(_) => println!("  (unexpectedly compiled)"),
-                Err(e) => println!("  → rejected: {e}"),
-            }
-            println!();
-            Ok(())
-        })
+                println!("  SPARQL\n    SELECT (COUNT(?p) AS ?c) ...\n");
+                match terminusdb_sparql::compile(bad) {
+                    Ok(_) => println!("  (unexpectedly compiled)"),
+                    Err(e) => println!("  → rejected: {e}"),
+                }
+                println!();
+                Ok(())
+            },
+        )
         .await
 }
 
@@ -132,7 +135,10 @@ async fn run_step(
     println!("\n{}", "─".repeat(78));
     println!(" {n}. {desc}");
     println!("{}", "─".repeat(78));
-    println!("\n  SPARQL\n    {}", body.split_whitespace().collect::<Vec<_>>().join(" "));
+    println!(
+        "\n  SPARQL\n    {}",
+        body.split_whitespace().collect::<Vec<_>>().join(" ")
+    );
 
     let ex = explain(&sparql).map_err(|e| anyhow::anyhow!("compile `{sparql}`: {e}"))?;
     println!("\n  Compiled WOQL (DSL)\n    {}", ex.dsl);
@@ -170,7 +176,10 @@ fn scalar(v: &serde_json::Value) -> String {
         return s.to_string();
     }
     if let Some(val) = v.get("@value") {
-        return val.as_str().map(str::to_string).unwrap_or_else(|| val.to_string());
+        return val
+            .as_str()
+            .map(str::to_string)
+            .unwrap_or_else(|| val.to_string());
     }
     if let Some(id) = v.get("@id").and_then(|x| x.as_str()) {
         return id.to_string();

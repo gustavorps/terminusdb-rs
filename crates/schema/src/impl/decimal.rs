@@ -49,7 +49,9 @@ impl<Parent> ToInstanceProperty<Parent> for BigDecimal {
 /// string or as an `arbitrary_precision` JSON number.
 fn decimal_from_primitive(prop: &InstanceProperty) -> anyhow::Result<Option<BigDecimal>> {
     match prop {
-        InstanceProperty::Primitive(PrimitiveValue::String(s)) => Ok(Some(BigDecimal::from_str(s)?)),
+        InstanceProperty::Primitive(PrimitiveValue::String(s)) => {
+            Ok(Some(BigDecimal::from_str(s)?))
+        }
         InstanceProperty::Primitive(PrimitiveValue::Number(n)) => {
             Ok(Some(BigDecimal::from_str(&n.to_string())?))
         }
@@ -122,6 +124,9 @@ mod tests {
         let json: Value = serde_json::from_str("0.33333333333333333333").unwrap();
         let prop = <BigDecimal as InstancePropertyFromJson<()>>::property_from_json(json).unwrap();
         let back = BigDecimal::from_property(&prop).unwrap();
-        assert_eq!(back, BigDecimal::from_str("0.33333333333333333333").unwrap());
+        assert_eq!(
+            back,
+            BigDecimal::from_str("0.33333333333333333333").unwrap()
+        );
     }
 }

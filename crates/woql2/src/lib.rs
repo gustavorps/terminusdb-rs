@@ -35,8 +35,8 @@ pub mod query_dsl;
 pub mod prelude {
     // Re-export core types
     pub use super::collection::{
-        Dot, Length, ListToSet, Member, SetDifference, SetIntersection, SetMember, SetUnion,
-        Slice, Sum,
+        Dot, Length, ListToSet, Member, SetDifference, SetIntersection, SetMember, SetUnion, Slice,
+        Sum,
     };
     pub use super::compare::{Equals, Greater, Gte, IsA, Less, Lte, Subsumption, TypeOf, Typecast};
     pub use super::control::{

@@ -1,7 +1,7 @@
-use terminusdb_woql_dsl::parse_woql_dsl;
-use terminusdb_woql2::query::Query;
 use terminusdb_woql2::control::Select;
 use terminusdb_woql2::query::And;
+use terminusdb_woql2::query::Query;
+use terminusdb_woql_dsl::parse_woql_dsl;
 
 #[test]
 fn test_complex_query() {

@@ -11,28 +11,34 @@ use serde_json::Value;
 ///
 /// Returns an error if the value is not an object or `@type` is missing/non-string.
 pub fn get_type(json: &Value) -> Result<&str, String> {
-    let obj = json.as_object()
+    let obj = json
+        .as_object()
         .ok_or_else(|| format!("Expected JSON object, got {}", json))?;
     obj.get(terminusdb_format::keyword::TYPE)
         .and_then(|v| v.as_str())
-        .ok_or_else(|| format!(
-            "Missing @type on JSON-LD object with keys: {:?}",
-            obj.keys().collect::<Vec<_>>()
-        ))
+        .ok_or_else(|| {
+            format!(
+                "Missing @type on JSON-LD object with keys: {:?}",
+                obj.keys().collect::<Vec<_>>()
+            )
+        })
 }
 
 /// Extract the `@id` field from a JSON-LD object.
 ///
 /// Returns an error if the value is not an object or `@id` is missing/non-string.
 pub fn get_id(json: &Value) -> Result<&str, String> {
-    let obj = json.as_object()
+    let obj = json
+        .as_object()
         .ok_or_else(|| format!("Expected JSON object, got {}", json))?;
     obj.get(terminusdb_format::keyword::ID)
         .and_then(|v| v.as_str())
-        .ok_or_else(|| format!(
-            "Missing @id on JSON-LD object with keys: {:?}",
-            obj.keys().collect::<Vec<_>>()
-        ))
+        .ok_or_else(|| {
+            format!(
+                "Missing @id on JSON-LD object with keys: {:?}",
+                obj.keys().collect::<Vec<_>>()
+            )
+        })
 }
 
 /// Check if a TDB type name represents a TaggedUnion child wrapper.
@@ -124,7 +130,9 @@ mod tests {
     #[test]
     fn test_is_document_ref() {
         assert!(is_document_ref("Sec/abc123"));
-        assert!(is_document_ref("Standard/1870093e790d23e22af2822be943801619babc6e906dc5b8c42eeb4d358b74d5"));
+        assert!(is_document_ref(
+            "Standard/1870093e790d23e22af2822be943801619babc6e906dc5b8c42eeb4d358b74d5"
+        ));
         assert!(!is_document_ref("plain text"));
         assert!(!is_document_ref("en"));
         assert!(!is_document_ref(""));

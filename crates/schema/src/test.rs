@@ -414,10 +414,10 @@ mod tests {
     use crate::Instance;
     use crate::InstanceProperty;
     use crate::PrimitiveValue;
-    
+
     use crate::RelationValue;
     use crate::Schema;
-    
+
     use crate::{Client, FromTDBInstance, TdbLazy};
     use pretty_assertions::assert_eq;
     use std::collections::BTreeMap;

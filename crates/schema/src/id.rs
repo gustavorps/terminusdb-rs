@@ -2,8 +2,8 @@ use crate::iri::TdbIRI;
 use crate::json::InstancePropertyFromJson;
 use crate::{
     Class, FromInstanceProperty, InstanceProperty, Primitive, PrimitiveValue, Property, Schema,
-    TaggedUnion, TaggedUnionVariant, ToInstanceProperty, ToSchemaClass,
-    ToSchemaProperty, ToTDBSchema, TypeFamily, STRING, URI,
+    TaggedUnion, TaggedUnionVariant, ToInstanceProperty, ToSchemaClass, ToSchemaProperty,
+    ToTDBSchema, TypeFamily, STRING, URI,
 };
 use anyhow::{anyhow, bail};
 // Rocket is a native-only HTTP server framework; its server-side form/param traits

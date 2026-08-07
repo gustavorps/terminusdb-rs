@@ -1,6 +1,5 @@
 use crate::collection::{
-    Dot, Length, ListToSet, Member, SetDifference, SetIntersection, SetMember, SetUnion, Slice,
-    Sum,
+    Dot, Length, ListToSet, Member, SetDifference, SetIntersection, SetMember, SetUnion, Slice, Sum,
 };
 use crate::compare::{Equals, Greater, Gte, IsA, Less, Lte, Subsumption, TypeOf, Typecast};
 use crate::control::{

@@ -1,7 +1,7 @@
 use crate::{
     json::InstancePropertyFromJson, FromInstanceProperty, InstanceProperty, Primitive,
-    PrimitiveValue, Schema, ToInstanceProperty, ToSchemaClass, DATETIME, DECIMAL,
-    INTEGER, TIME, UNSIGNED_INT, URI,
+    PrimitiveValue, Schema, ToInstanceProperty, ToSchemaClass, DATETIME, DECIMAL, INTEGER, TIME,
+    UNSIGNED_INT, URI,
 };
 use chrono::Utc;
 use decimal_rs::Decimal;

@@ -6,7 +6,6 @@ use terminusdb_schema_derive::{FromTDBInstance, TerminusDBModel};
 // Represents TaggedUnion "ArithmeticValue"
 /// A variable or data value used within an arithmetic expression.
 #[derive(TerminusDBModel, FromTDBInstance, Debug, Clone, PartialEq)]
-
 #[tdb(rename_all = "lowercase")]
 pub enum ArithmeticValue {
     /// An xsd data type value.

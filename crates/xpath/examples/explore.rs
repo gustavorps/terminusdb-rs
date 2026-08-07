@@ -70,12 +70,27 @@ async fn main() -> anyhow::Result<()> {
 
             // --- probes: (description, xpath) ---
             let probes: Vec<(&str, String)> = vec![
-                ("value property on a document", format!(r#"document("{jane_iri}")/@name"#)),
-                ("object hop then value", format!(r#"document("{jane_iri}")/address/@city"#)),
+                (
+                    "value property on a document",
+                    format!(r#"document("{jane_iri}")/@name"#),
+                ),
+                (
+                    "object hop then value",
+                    format!(r#"document("{jane_iri}")/address/@city"#),
+                ),
                 ("relative: all names", "@name".to_string()),
-                ("relative: hop + predicate filter", r#"address[@city = "Berlin"]/@city"#.to_string()),
-                ("numeric predicate", r#"address[@city = "Paris"]/@city"#.to_string()),
-                ("silently-empty (bad subject)", r#"document("Person/nobody")/@name"#.to_string()),
+                (
+                    "relative: hop + predicate filter",
+                    r#"address[@city = "Berlin"]/@city"#.to_string(),
+                ),
+                (
+                    "numeric predicate",
+                    r#"address[@city = "Paris"]/@city"#.to_string(),
+                ),
+                (
+                    "silently-empty (bad subject)",
+                    r#"document("Person/nobody")/@name"#.to_string(),
+                ),
             ];
 
             for (desc, expr) in &probes {
@@ -108,7 +123,11 @@ async fn probe(client: &TerminusDBHttpClient, spec: &BranchSpec, desc: &str, exp
                 .iter()
                 .filter_map(|b| b.get(&compiled.result_var))
                 .collect();
-            println!("--- {} result row(s) for ?{} ---", rows.len(), compiled.result_var);
+            println!(
+                "--- {} result row(s) for ?{} ---",
+                rows.len(),
+                compiled.result_var
+            );
             for row in rows {
                 println!("  {row}");
             }

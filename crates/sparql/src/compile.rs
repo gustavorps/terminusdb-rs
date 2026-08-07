@@ -131,7 +131,11 @@ fn and_of(mut clauses: Vec<Query>) -> Query {
 }
 
 /// Emit the WOQL goals for a graph pattern, appending them to `clauses`.
-fn emit_pattern(p: &ir::GraphPattern, opts: &CompileOptions, clauses: &mut Vec<Query>) -> Result<()> {
+fn emit_pattern(
+    p: &ir::GraphPattern,
+    opts: &CompileOptions,
+    clauses: &mut Vec<Query>,
+) -> Result<()> {
     match p {
         ir::GraphPattern::Bgp(triples) => {
             for t in triples {

@@ -1,7 +1,5 @@
 use serde_json::json;
-use terminusdb_schema::{
-    json::InstanceFromJson, ToTDBInstance,
-};
+use terminusdb_schema::{json::InstanceFromJson, ToTDBInstance};
 use terminusdb_schema_derive::{FromTDBInstance, TerminusDBModel};
 
 #[derive(Debug, Clone, TerminusDBModel)]

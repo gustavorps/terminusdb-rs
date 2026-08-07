@@ -910,7 +910,11 @@ impl ToDSL for SetUnion {
     fn to_dsl(&self) -> String {
         render_function(
             "set_union",
-            &[self.list_a.to_dsl(), self.list_b.to_dsl(), self.result.to_dsl()],
+            &[
+                self.list_a.to_dsl(),
+                self.list_b.to_dsl(),
+                self.result.to_dsl(),
+            ],
         )
     }
 }
@@ -919,7 +923,11 @@ impl ToDSL for SetIntersection {
     fn to_dsl(&self) -> String {
         render_function(
             "set_intersection",
-            &[self.list_a.to_dsl(), self.list_b.to_dsl(), self.result.to_dsl()],
+            &[
+                self.list_a.to_dsl(),
+                self.list_b.to_dsl(),
+                self.result.to_dsl(),
+            ],
         )
     }
 }
@@ -928,7 +936,11 @@ impl ToDSL for SetDifference {
     fn to_dsl(&self) -> String {
         render_function(
             "set_difference",
-            &[self.list_a.to_dsl(), self.list_b.to_dsl(), self.result.to_dsl()],
+            &[
+                self.list_a.to_dsl(),
+                self.list_b.to_dsl(),
+                self.result.to_dsl(),
+            ],
         )
     }
 }
@@ -965,7 +977,11 @@ impl ToDSL for Collect {
     fn to_dsl(&self) -> String {
         render_function(
             "collect",
-            &[self.template.to_dsl(), self.into.to_dsl(), self.query.to_dsl()],
+            &[
+                self.template.to_dsl(),
+                self.into.to_dsl(),
+                self.query.to_dsl(),
+            ],
         )
     }
 }
@@ -1075,7 +1091,11 @@ impl ToDSL for Interval {
     fn to_dsl(&self) -> String {
         render_function(
             "interval",
-            &[self.start.to_dsl(), self.end.to_dsl(), self.interval.to_dsl()],
+            &[
+                self.start.to_dsl(),
+                self.end.to_dsl(),
+                self.interval.to_dsl(),
+            ],
         )
     }
 }
@@ -1084,7 +1104,11 @@ impl ToDSL for IntervalStartDuration {
     fn to_dsl(&self) -> String {
         render_function(
             "interval_start_duration",
-            &[self.start.to_dsl(), self.duration.to_dsl(), self.interval.to_dsl()],
+            &[
+                self.start.to_dsl(),
+                self.duration.to_dsl(),
+                self.interval.to_dsl(),
+            ],
         )
     }
 }
@@ -1093,7 +1117,11 @@ impl ToDSL for IntervalDurationEnd {
     fn to_dsl(&self) -> String {
         render_function(
             "interval_duration_end",
-            &[self.duration.to_dsl(), self.end.to_dsl(), self.interval.to_dsl()],
+            &[
+                self.duration.to_dsl(),
+                self.end.to_dsl(),
+                self.interval.to_dsl(),
+            ],
         )
     }
 }
@@ -1126,7 +1154,11 @@ impl ToDSL for DateDuration {
     fn to_dsl(&self) -> String {
         render_function(
             "date_duration",
-            &[self.start.to_dsl(), self.duration.to_dsl(), self.end.to_dsl()],
+            &[
+                self.start.to_dsl(),
+                self.duration.to_dsl(),
+                self.end.to_dsl(),
+            ],
         )
     }
 }

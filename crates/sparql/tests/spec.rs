@@ -50,22 +50,25 @@ mod tests {
     {
         let server = TerminusDBServer::test_instance().await?;
         server
-            .with_db_schema::<(Person, Company), _, _, _>("sparql_spec", |client, spec| async move {
-                let args = DocumentInsertArgs::from(spec.clone());
-                // Companies first (people link to them).
-                for c in Company::from_tuples([("acme", "Acme"), ("globex", "Globex")]) {
-                    client.insert_instance(&c, args.clone()).await?;
-                }
-                // (id, name, age, nickname, employer-id)
-                for p in Person::from_tuples([
-                    ("jane", "Jane", 30, Some("Janey"), "acme"),
-                    ("john", "John", 25, None::<&str>, "acme"),
-                    ("mary", "Mary", 40, None::<&str>, "globex"),
-                ]) {
-                    client.insert_instance(&p, args.clone()).await?;
-                }
-                f(client, spec).await
-            })
+            .with_db_schema::<(Person, Company), _, _, _>(
+                "sparql_spec",
+                |client, spec| async move {
+                    let args = DocumentInsertArgs::from(spec.clone());
+                    // Companies first (people link to them).
+                    for c in Company::from_tuples([("acme", "Acme"), ("globex", "Globex")]) {
+                        client.insert_instance(&c, args.clone()).await?;
+                    }
+                    // (id, name, age, nickname, employer-id)
+                    for p in Person::from_tuples([
+                        ("jane", "Jane", 30, Some("Janey"), "acme"),
+                        ("john", "John", 25, None::<&str>, "acme"),
+                        ("mary", "Mary", 40, None::<&str>, "globex"),
+                    ]) {
+                        client.insert_instance(&p, args.clone()).await?;
+                    }
+                    f(client, spec).await
+                },
+            )
             .await
     }
 

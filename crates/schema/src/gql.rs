@@ -79,7 +79,13 @@ impl<T: ToTDBSchema> ToGql for EntityIDFor<T> {
 }
 impl<T: ToGql> ToGql for Vec<T> {
     fn to_gql(&self) -> String {
-        format!("[{}]", self.iter().map(ToGql::to_gql).collect::<Vec<_>>().join(", "))
+        format!(
+            "[{}]",
+            self.iter()
+                .map(ToGql::to_gql)
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
     }
 }
 impl<T: ToGql + ?Sized> ToGql for Box<T> {
@@ -283,22 +289,54 @@ filter_to_gql!(FloatFilter { eq => "eq", ne => "ne", lt => "lt", le => "le", gt 
 filter_to_gql!(DateTimeFilter { eq => "eq", ne => "ne", lt => "lt", le => "le", gt => "gt", ge => "ge" });
 filter_to_gql!(BooleanFilter { eq => "eq", ne => "ne" });
 
-impl Filterable for String { type Filter = StringFilter; }
-impl Filterable for bool { type Filter = BooleanFilter; }
-impl Filterable for f32 { type Filter = FloatFilter; }
-impl Filterable for f64 { type Filter = FloatFilter; }
-impl Filterable for i8 { type Filter = IntFilter; }
-impl Filterable for i16 { type Filter = IntFilter; }
-impl Filterable for i32 { type Filter = IntFilter; }
-impl Filterable for u8 { type Filter = IntFilter; }
-impl Filterable for u16 { type Filter = IntFilter; }
-impl Filterable for u32 { type Filter = IntFilter; }
-impl Filterable for i64 { type Filter = BigIntFilter; }
-impl Filterable for i128 { type Filter = BigIntFilter; }
-impl Filterable for isize { type Filter = BigIntFilter; }
-impl Filterable for u64 { type Filter = BigIntFilter; }
-impl Filterable for u128 { type Filter = BigIntFilter; }
-impl Filterable for usize { type Filter = BigIntFilter; }
+impl Filterable for String {
+    type Filter = StringFilter;
+}
+impl Filterable for bool {
+    type Filter = BooleanFilter;
+}
+impl Filterable for f32 {
+    type Filter = FloatFilter;
+}
+impl Filterable for f64 {
+    type Filter = FloatFilter;
+}
+impl Filterable for i8 {
+    type Filter = IntFilter;
+}
+impl Filterable for i16 {
+    type Filter = IntFilter;
+}
+impl Filterable for i32 {
+    type Filter = IntFilter;
+}
+impl Filterable for u8 {
+    type Filter = IntFilter;
+}
+impl Filterable for u16 {
+    type Filter = IntFilter;
+}
+impl Filterable for u32 {
+    type Filter = IntFilter;
+}
+impl Filterable for i64 {
+    type Filter = BigIntFilter;
+}
+impl Filterable for i128 {
+    type Filter = BigIntFilter;
+}
+impl Filterable for isize {
+    type Filter = BigIntFilter;
+}
+impl Filterable for u64 {
+    type Filter = BigIntFilter;
+}
+impl Filterable for u128 {
+    type Filter = BigIntFilter;
+}
+impl Filterable for usize {
+    type Filter = BigIntFilter;
+}
 
 impl<Tz: chrono::TimeZone> Filterable for chrono::DateTime<Tz> {
     type Filter = DateTimeFilter;

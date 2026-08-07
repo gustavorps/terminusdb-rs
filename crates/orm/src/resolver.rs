@@ -918,10 +918,7 @@ mod tests {
             order_by_gql: None,
         }];
 
-        let ids = vec![
-            "OrgMembership/a".to_string(),
-            "OrgMembership/b".to_string(),
-        ];
+        let ids = vec!["OrgMembership/a".to_string(), "OrgMembership/b".to_string()];
         let query = build_graphql_from_relation_specs("OrgMembership", &ids, &relations);
 
         // Scoped to the discovered IDs, not an unscoped whole-type scan.
@@ -929,7 +926,10 @@ mod tests {
             query.contains("OrgMembership(ids: [\"OrgMembership/a\",\"OrgMembership/b\"])"),
             "expected ids-scoped root, got:\n{query}"
         );
-        assert!(!query.contains("OrgMembership {"), "must not scan whole type:\n{query}");
+        assert!(
+            !query.contains("OrgMembership {"),
+            "must not scan whole type:\n{query}"
+        );
         assert!(query.contains("org {"));
     }
 

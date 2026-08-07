@@ -1,6 +1,4 @@
-use crate::{
-    json::ToJson, ContextDocumentation, DEFAULT_BASE_STRING, DEFAULT_SCHEMA_STRING,
-};
+use crate::{json::ToJson, ContextDocumentation, DEFAULT_BASE_STRING, DEFAULT_SCHEMA_STRING};
 use serde_json::{Map, Value};
 // `json!` is used only by the `#[test]` functions below; keep it test-gated so
 // cargo fix's non-test view does not flag it as unused.
@@ -41,7 +39,10 @@ impl ToJson for Context {
     fn to_map(&self) -> Map<String, Value> {
         use terminusdb_format::keyword;
         let mut map = serde_json::Map::new();
-        map.insert(keyword::TYPE.to_string(), keyword::CONTEXT.to_string().into());
+        map.insert(
+            keyword::TYPE.to_string(),
+            keyword::CONTEXT.to_string().into(),
+        );
         map.insert(keyword::SCHEMA.to_string(), self.schema.clone().into());
         map.insert(keyword::BASE.to_string(), self.base.clone().into());
         for (prefix, uri) in &self.prefixes {
@@ -108,9 +109,18 @@ fn test_context_with_custom_prefixes() {
         schema: "http://niso.org/schema#".to_string(),
         base: "http://niso.org/data/".to_string(),
         prefixes: BTreeMap::from([
-            ("xsd".to_string(), "http://www.w3.org/2001/XMLSchema#".to_string()),
-            ("xlink".to_string(), "http://www.w3.org/1999/xlink#".to_string()),
-            ("xml".to_string(), "http://www.w3.org/XML/1998/namespace#".to_string()),
+            (
+                "xsd".to_string(),
+                "http://www.w3.org/2001/XMLSchema#".to_string(),
+            ),
+            (
+                "xlink".to_string(),
+                "http://www.w3.org/1999/xlink#".to_string(),
+            ),
+            (
+                "xml".to_string(),
+                "http://www.w3.org/XML/1998/namespace#".to_string(),
+            ),
         ]),
         documentation: None,
     };
