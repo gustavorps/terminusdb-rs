@@ -6631,6 +6631,7 @@ dependencies = [
  "thiserror 1.0.69",
  "tokio 1.52.4",
  "tracing",
+ "tracing-subscriber",
  "url",
  "urlencoding 2.1.3",
  "uuid 1.24.0",

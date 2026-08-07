@@ -67,6 +67,7 @@ once_cell = "1.19"
 
 [dev-dependencies]
 terminusdb-bin = { path = "../bin" }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 uuid = { version = "1.8", features = ["v4"] } # Add uuid for test helpers
 
 [dependencies.uuid]
